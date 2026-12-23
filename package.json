@@ -1,0 +1,25 @@
+{
+  "name": "craftcha-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Open-source Minecraft-style multi-step crafting table CAPTCHA",
+  "license": "MIT",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "generate:assets": "pnpm --filter @craftcha/assets-default generate",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "build": "pnpm --filter @craftcha/core build && pnpm --filter @craftcha/assets-default build && pnpm --filter @craftcha/server build && pnpm --filter @craftcha/widget build && pnpm --filter @craftcha/server-standalone build && pnpm --filter @craftcha/playground build",
+    "dev:server": "pnpm --filter @craftcha/server-standalone dev",
+    "dev:playground": "pnpm --filter @craftcha/playground dev"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
