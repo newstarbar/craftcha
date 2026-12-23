@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Craftcha — Minecraft Crafting Table CAPTCHA Playground</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo-cube">⛏</span>
+        <div>
+          <h1>Craftcha Playground</h1>
+          <p>Open-source Minecraft-style Multi-Step Crafting CAPTCHA · Zero Copyright Assets · Deterministic Server Replay</p>
+        </div>
+      </div>
+      <div class="topbar-links">
+        <a href="https://github.com/newstarbar/craftcha" target="_blank" rel="noreferrer" class="gh-btn">GitHub Repo</a>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- Left Column: Interactive Widget + Form + Resource Pack -->
+      <section class="col-left">
+        <div class="card controls-card">
+          <h2>Configuration</h2>
+          <div class="controls-grid">
+            <label>
+              <span>Engine Mode</span>
+              <select id="ctrl-mode">
+                <option value="local" selected>Local Engine (In-Browser)</option>
+                <option value="remote">Remote Server (HTTP)</option>
+              </select>
+            </label>
+            <label id="endpoint-wrap" class="hidden">
+              <span>Server Endpoint</span>
+              <input id="ctrl-endpoint" type="text" value="http://localhost:8787" placeholder="http://localhost:8787" />
+            </label>
+            <label>
+              <span>Difficulty</span>
+              <select id="ctrl-difficulty">
+                <option value="easy">Easy (1–2 steps, 0 distractors)</option>
+                <option value="medium" selected>Medium (2–3 steps, 1 distractor)</option>
+                <option value="hard">Hard (3–4 steps, 2–3 distractors)</option>
+              </select>
+            </label>
+            <label>
+              <span>Hint Mode</span>
+              <select id="ctrl-hint">
+                <option value="name" selected>Name + Icon</option>
+                <option value="recipe_hint">Recipe Chain Hint</option>
+                <option value="icon_only">Icon Only (Hardcore)</option>
+              </select>
+            </label>
+            <label>
+              <span>Widget Theme</span>
+              <select id="ctrl-theme">
+                <option value="light" selected>Classic Light</option>
+                <option value="dark">Obsidian Dark</option>
+              </select>
+            </label>
+            <label>
+              <span>Locale</span>
+              <select id="ctrl-locale">
+                <option value="zh" selected>中文</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="card form-card">
+          <h2>Demo Login Form (Auto Hidden Input Injection)</h2>
+          <form id="demo-form">
+            <div class="form-row">
+              <label for="username">Username</label>
+              <input id="username" name="username" type="text" value="Steve" required />
+            </div>
+            <div class="widget-stage">
+              <craftcha-widget id="widget" mode="local" difficulty="medium" hint-mode="name" locale="zh"></craftcha-widget>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="primary-btn">Submit Form &amp; Run /siteverify</button>
+              <button type="button" id="btn-auto-solve" class="secondary-btn">Auto-Solve Demo (Local)</button>
+            </div>
+          </form>
+          <pre id="form-result" class="code-box compact">Complete the crafting challenge above, then submit the form to inspect the injected `craftcha-response` hidden field and `/v1/captcha/siteverify` result.</pre>
+        </div>
+
+        <div class="card pack-card">
+          <div class="card-head">
+            <h2>Custom Minecraft Resource Pack (.zip)</h2>
+            <button type="button" id="btn-reset-pack" class="mini-btn">Reset CC0 Default</button>
+          </div>
+          <div id="pack-dropzone" class="dropzone">
+            <input id="pack-file-input" type="file" accept=".zip" hidden />
+            <p><strong>Drop a Minecraft <code>.zip</code> resource pack here</strong> or click to browse</p>
+            <span id="pack-status" class="muted">Active: Craftcha Default Procedural Pack (CC0-1.0)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Developer Inspection HUD -->
+      <section class="col-right">
+        <div class="card risk-card">
+          <div class="card-head">
+            <h2>Behavioral Risk Telemetry</h2>
+            <span id="risk-badge" class="pill neutral">Pending</span>
+          </div>
+          <div class="metrics-row">
+            <div class="metric">
+              <span class="m-label">Risk Score</span>
+              <strong id="m-score">—</strong>
+            </div>
+            <div class="metric">
+              <span class="m-label">Input Mode</span>
+              <strong id="m-input">mouse</strong>
+            </div>
+            <div class="metric">
+              <span class="m-label">Trusted Ratio</span>
+              <strong id="m-trusted">1.00</strong>
+            </div>
+            <div class="metric">
+              <span class="m-label">Actions</span>
+              <strong id="m-actions">0</strong>
+            </div>
+          </div>
+          <ul id="risk-signals" class="signal-list">
+            <li class="muted">Signals will appear after verification.</li>
+          </ul>
+        </div>
+
+        <div class="card viz-card">
+          <div class="card-head">
+            <h2>Pointer Trajectory &amp; Randomized Sprite Atlas</h2>
+            <span class="muted">Zero real item IDs in DOM</span>
+          </div>
+          <div class="viz-split">
+            <div>
+              <div class="sub-label">Cursor Path &amp; Slot Hits</div>
+              <canvas id="track-canvas" width="260" height="160"></canvas>
+            </div>
+            <div>
+              <div class="sub-label">Session Sprite Atlas (Shuffled)</div>
+              <div class="atlas-box">
+                <img id="atlas-preview" alt="Randomized Sprite Atlas" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card inspector-card">
+          <div class="tabs">
+            <button type="button" class="tab active" data-tab="actions">Actions Stream</button>
+            <button type="button" class="tab" data-tab="challenge">Challenge JSON</button>
+          </div>
+          <pre id="inspector-output" class="code-box tall"></pre>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        <strong>Disclaimer:</strong> Craftcha is an independent open-source project and is NOT an official Minecraft product, nor approved by or associated with Mojang AB or Microsoft. Default textures are 100% original procedural pixel art licensed under CC0-1.0.
+      </p>
+    </footer>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

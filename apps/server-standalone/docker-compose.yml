@@ -1,0 +1,14 @@
+services:
+  craftcha:
+    build:
+      context: ../..
+      dockerfile: apps/server-standalone/Dockerfile
+    ports:
+      - "8787:8787"
+    environment:
+      PORT: "8787"
+      CRAFTCHA_SECRET: "replace_with_strong_secret_key"
+      CRAFTCHA_MODE: "stateful"
+      CRAFTCHA_CORS_ORIGIN: "*"
+      CRAFTCHA_RATE_LIMIT_MAX: "60"
+    restart: unless-stopped

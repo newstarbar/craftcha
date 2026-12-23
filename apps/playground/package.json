@@ -1,0 +1,25 @@
+{
+  "name": "@craftcha/playground",
+  "version": "0.1.0",
+  "description": "Interactive Playground & Developer HUD for Craftcha (GitHub Pages ready)",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@craftcha/assets-default": "workspace:*",
+    "@craftcha/core": "workspace:*",
+    "@craftcha/server": "workspace:*",
+    "@craftcha/widget": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vite": "^6.0.6",
+    "vitest": "^2.1.8"
+  }
+}
