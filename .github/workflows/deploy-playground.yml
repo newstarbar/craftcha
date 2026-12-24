@@ -43,6 +43,9 @@ jobs:
         run: |
           test -s apps/playground/dist/index.html
           test -s apps/playground/dist/logo.svg
+          test -s apps/playground/dist/community-texture-credits.html
+          test -s apps/playground/dist/community-texture-credits.json
+          test -s apps/playground/dist/community-textures-CC-BY-SA-4.0.txt
           if find apps/playground/dist -type f \( -iname '*.zip' -o -iname '*.jar' \) -print -quit | grep -q .; then
             echo "::error::Resource archives must not be published to Pages."
             exit 1

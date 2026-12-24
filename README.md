@@ -53,7 +53,7 @@
   <a href="https://newstarbar.github.io/craftcha/">
     <img src="./assets/playground-preview.png" alt="Craftcha Interactive Live Playground showing the 3x3 crafting table widget, behavioral risk telemetry meter, pointer trajectory canvas, and randomized CC0-1.0 sprite atlas" width="100%" />
   </a>
-  <sub><i>Interactive Playground running on 100% original CC0-1.0 procedural pixel icons with real-time developer telemetry HUD.</i></sub>
+  <sub><i>Previous Playground preview using the optional CC0-1.0 procedural icons. The current demo defaults to the community mix, with the CC0 switch still available.</i></sub>
 </div>
 
 ---
@@ -306,7 +306,8 @@ Craftcha is an independent open-source project released under the [**MIT License
 
 - All bundled default icons in `@craftcha/assets-default` are 100% original procedurally generated pixel art dedicated under **CC0-1.0**.
 - No Mojang/Microsoft textures, audio files, or proprietary assets are included in this repository.
-- The optional `.zip` / `.jar` Resource Pack loader operates solely on user-supplied resource packs at runtime.
+- The live Playground defaults to a curated set of 112 inventory icons: REFI Textures (57), Bauniclonia (29), FamiliarCraft (25) and one original tripwire hook. Community artwork and adaptations are **CC BY-SA 4.0**; the new hook is CC0-1.0. The MIT code and SDK procedural defaults are unchanged. See [texture credits](./apps/playground/public/community-texture-credits.html), [per-item provenance](./apps/playground/public/community-texture-credits.json) and the [CC BY-SA 4.0 license](./apps/playground/public/community-textures-CC-BY-SA-4.0.txt).
+- The optional `.zip` / `.jar` Resource Pack loader operates solely on user-supplied resource packs at runtime. In local development only, `?pack=local-mc` explicitly loads an existing gitignored local `mc-pack.zip`; `?pack=default` selects the CC0 pack. Neither the local archive nor official assets are included in the Pages build.
 
 <br />
 

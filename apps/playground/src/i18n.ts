@@ -57,6 +57,10 @@ export interface PlaygroundDict {
 
   packHeading: string;
   btnResetPack: string;
+  btnCommunityPack: string;
+  packStatusCommunity: string;
+  packStatusRemote: string;
+  footerTextureCredits: string;
   packDropHtml: string;
   packStatusDefault: string;
   packStatusAutoLoaded: (count: number) => string;
@@ -101,14 +105,14 @@ export interface PlaygroundDict {
 export const PLAYGROUND_I18N: Record<PlaygroundLocale, PlaygroundDict> = {
   zh: {
     pageTitle: 'Craftcha — Minecraft 工作台多步合成人机验证 Playground',
-    brandSubtitle: '开源 Minecraft 风格多步合成人机验证 · 零版权素材依赖 · 服务端确定性重放',
+    brandSubtitle: '开源 Minecraft 风格多步合成人机验证 · 社区开源材质 · 服务端确定性重放',
     langToggleLabel: 'English',
     securityDocs: '安全文档',
     githubRepo: 'GitHub',
     statusModeLocal: '本地引擎',
     statusModeRemote: '远程服务端',
 
-    chipRecipes: '85 配方 · 112 原创 CC0 图标',
+    chipRecipes: '85 配方 · 112 像素图标',
     chipZeroTruth: '前端零配方真值',
     chipReplay: '服务端确定性 FSM 重放',
     kbdLClick: '左键',
@@ -155,7 +159,11 @@ export const PLAYGROUND_I18N: Record<PlaygroundLocale, PlaygroundDict> = {
     formRemoteNote: '在远程模式下，应由你的业务后端携带此 token + secret 请求 /v1/captcha/siteverify 完成核销。',
 
     packHeading: '自定义 Minecraft 材质包（.zip / .jar）',
-    btnResetPack: '恢复默认 CC0 素材',
+    btnResetPack: '使用 CC0 原创素材',
+    btnCommunityPack: '使用社区混合素材',
+    packStatusCommunity: '当前素材：社区混合材质（112 种，社区素材 CC BY-SA 4.0）',
+    packStatusRemote: '远程模式：素材由远程验证服务决定',
+    footerTextureCredits: '素材来源及许可证',
     packDropHtml: '<strong>将 Minecraft <code>.zip</code> 材质包或客户端 <code>.jar</code> 拖到此处</strong>，或点击选择文件',
     packStatusDefault: '当前素材：Craftcha 默认程序化像素包（CC0-1.0）',
     packStatusAutoLoaded: (count) => `当前素材：Minecraft 原版贴图（本地自动加载，已索引 ${count} 张贴图）`,
@@ -195,18 +203,18 @@ export const PLAYGROUND_I18N: Record<PlaygroundLocale, PlaygroundDict> = {
 
     footerSecurityLink: '生产安全部署指南',
     footerDisclaimerHtml:
-      '<strong>免责声明：</strong>Craftcha 为独立开源项目，并非 Minecraft 官方产品，亦未获得 Mojang AB 或 Microsoft 批准或关联。默认内置素材均为 100% 原创程序化像素画（CC0-1.0 协议）。',
+      '<strong>免责声明：</strong>Craftcha 为独立开源项目，并非 Minecraft 官方产品，亦未获得 Mojang AB 或 Microsoft 批准或关联。在线演示默认使用社区混合材质（CC BY-SA 4.0；原创绊线钩为 CC0-1.0）；SDK 的原创程序化像素图标为 CC0-1.0。',
   },
   en: {
     pageTitle: 'Craftcha — Minecraft Crafting Table CAPTCHA Playground',
-    brandSubtitle: 'Open-source Minecraft-style Multi-Step Crafting CAPTCHA · Zero Copyright Assets · Deterministic Server Replay',
+    brandSubtitle: 'Open-source Minecraft-style Multi-Step Crafting CAPTCHA · Openly Licensed Textures · Deterministic Server Replay',
     langToggleLabel: '中文',
     securityDocs: 'Security',
     githubRepo: 'GitHub',
     statusModeLocal: 'Local Engine',
     statusModeRemote: 'Remote HTTP',
 
-    chipRecipes: '85 Recipes · 112 CC0 Icons',
+    chipRecipes: '85 Recipes · 112 Pixel Icons',
     chipZeroTruth: 'Zero Recipe Truth on Client',
     chipReplay: 'Deterministic FSM Replay',
     kbdLClick: 'Left Click',
@@ -253,7 +261,11 @@ export const PLAYGROUND_I18N: Record<PlaygroundLocale, PlaygroundDict> = {
     formRemoteNote: 'In Remote mode, your backend should POST this token + secret to /v1/captcha/siteverify.',
 
     packHeading: 'Custom Minecraft Resource Pack (.zip / .jar)',
-    btnResetPack: 'Reset CC0 Default',
+    btnResetPack: 'Use original CC0',
+    btnCommunityPack: 'Use community mix',
+    packStatusCommunity: 'Active: Community Mixed Pack (112 icons, community art CC BY-SA 4.0)',
+    packStatusRemote: 'Remote mode: textures supplied by the remote verification service',
+    footerTextureCredits: 'Texture credits & licenses',
     packDropHtml: '<strong>Drop a Minecraft <code>.zip</code> resource pack or client <code>.jar</code> here</strong> or click to browse',
     packStatusDefault: 'Active: Craftcha Default Procedural Pack (CC0-1.0)',
     packStatusAutoLoaded: (count) => `Active: Minecraft Vanilla (Auto-loaded, ${count} textures indexed)`,
@@ -293,6 +305,6 @@ export const PLAYGROUND_I18N: Record<PlaygroundLocale, PlaygroundDict> = {
 
     footerSecurityLink: 'Production Security Guide',
     footerDisclaimerHtml:
-      '<strong>Disclaimer:</strong> Craftcha is an independent open-source project and is NOT an official Minecraft product, nor approved by or associated with Mojang AB or Microsoft. Default textures are 100% original procedural pixel art licensed under CC0-1.0.',
+      '<strong>Disclaimer:</strong> Craftcha is an independent open-source project and is NOT an official Minecraft product, nor approved by or associated with Mojang AB or Microsoft. The Playground defaults to curated community art (CC BY-SA 4.0; original hook CC0-1.0). SDK procedural pixel icons remain CC0-1.0.',
   },
 };

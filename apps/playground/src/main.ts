@@ -9,15 +9,18 @@ import {
   decodePointerTrackForViz,
   type WidgetDebugSnapshot,
 } from '@craftcha/widget';
+import { CommunityPackProvider } from './community-pack.js';
 import { PLAYGROUND_I18N, type PlaygroundDict, type PlaygroundLocale } from './i18n.js';
 
 const LOCAL_SECRET = 'playground_local_secret';
+const initialPack = new URLSearchParams(window.location.search).get('pack');
 const LOCALE_STORAGE_KEY = 'craftcha-playground-locale';
 
 const localService = new CraftchaService({
   secret: LOCAL_SECRET,
   mode: 'stateful',
   debug: true,
+  resourcePack: initialPack === 'default' ? new DefaultPackProvider() : new CommunityPackProvider(),
 });
 
 const widget = document.getElementById('widget') as CraftchaWidgetElement;
@@ -66,6 +69,7 @@ const packDropzone = document.getElementById('pack-dropzone') as HTMLElement;
 const packFileInput = document.getElementById('pack-file-input') as HTMLInputElement;
 const packStatus = document.getElementById('pack-status') as HTMLElement;
 const btnResetPack = document.getElementById('btn-reset-pack') as HTMLButtonElement;
+const btnCommunityPack = document.getElementById('btn-community-pack') as HTMLButtonElement;
 
 const riskBadge = document.getElementById('risk-badge') as HTMLElement;
 const riskMeterFill = document.getElementById('risk-meter-fill') as HTMLElement;
@@ -90,12 +94,13 @@ let formResultPristine = true;
 let copyResetTimer: ReturnType<typeof setTimeout> | null = null;
 
 type PackState =
+  | { kind: 'community' }
   | { kind: 'default' }
   | { kind: 'auto'; count: number }
   | { kind: 'custom'; name: string; count: number }
   | { kind: 'error'; message: string };
 
-let packState: PackState = { kind: 'default' };
+let packState: PackState = { kind: initialPack === 'default' ? 'default' : 'community' };
 
 function detectInitialLocale(): PlaygroundLocale {
   try {
@@ -131,7 +136,19 @@ function syncQuickToolbar(): void {
 function renderPackStatus(): void {
   const dict = t();
   packStatus.className = 'pack-status-pill';
+  const remote = ctrlMode.value === 'remote';
+  btnResetPack.disabled = remote;
+  btnCommunityPack.disabled = remote;
+  packFileInput.disabled = remote;
+  if (remote) {
+    packStatus.textContent = dict.packStatusRemote;
+    return;
+  }
   switch (packState.kind) {
+    case 'community':
+      packStatus.classList.add('custom');
+      packStatus.textContent = dict.packStatusCommunity;
+      break;
     case 'default':
       packStatus.textContent = dict.packStatusDefault;
       break;
@@ -480,6 +497,7 @@ btnQuickTheme.addEventListener('click', () => {
 ctrlMode.addEventListener('change', () => {
   const mode = ctrlMode.value;
   syncEngineStatusPill();
+  renderPackStatus();
   if (mode === 'remote') {
     endpointWrap.classList.remove('hidden');
     widget.setAttribute('mode', 'remote');
@@ -612,6 +630,7 @@ btnAutoSolve.addEventListener('click', async () => {
 
 // Custom Minecraft .zip / .jar Resource Pack Loader
 async function handlePackFile(file: File): Promise<void> {
+  if (ctrlMode.value === 'remote') return;
   try {
     const buf = new Uint8Array(await file.arrayBuffer());
     const loaded = loadMinecraftZipResourcePack(buf, file.name);
@@ -645,6 +664,13 @@ packDropzone.addEventListener('drop', (ev) => {
   if (file) void handlePackFile(file);
 });
 
+btnCommunityPack.addEventListener('click', async () => {
+  localService.setResourcePack(new CommunityPackProvider());
+  packState = { kind: 'community' };
+  renderPackStatus();
+  await widget.reload();
+});
+
 btnResetPack.addEventListener('click', async () => {
   localService.setResourcePack(new DefaultPackProvider());
   packState = { kind: 'default' };
@@ -654,7 +680,7 @@ btnResetPack.addEventListener('click', async () => {
 
 // Auto-load local gitignored Minecraft pack (apps/playground/public/mc-pack.zip) if present
 async function tryAutoLoadLocalMcPack(): Promise<void> {
-  if (new URLSearchParams(window.location.search).get('pack') === 'default') return;
+  if (initialPack !== 'local-mc') return;
   try {
     const res = await fetch('./mc-pack.zip', { cache: 'no-store' });
     if (!res.ok) return;
@@ -671,7 +697,7 @@ async function tryAutoLoadLocalMcPack(): Promise<void> {
     renderPackStatus();
     await widget.reload();
   } catch {
-    // Gracefully stay on CC0-1.0 Default Procedural Pack when mc-pack.zip is absent
+    // Gracefully keep the community pack when the explicitly requested local pack is absent
   }
 }
 

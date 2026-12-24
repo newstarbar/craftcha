@@ -53,7 +53,7 @@
   <a href="https://newstarbar.github.io/craftcha/">
     <img src="./assets/playground-preview.png" alt="Craftcha 在线试玩 Playground 预览：展示 3x3 工作台组件、行为风险评分条、指针轨迹画布与随机 CC0-1.0 精灵图" width="100%" />
   </a>
-  <sub><i>在线 Playground 默认使用 100% 原创 CC0-1.0 程序化像素素材，并配套实时开发者遥测 HUD。</i></sub>
+  <sub><i>历史 Playground 预览使用可选的 CC0-1.0 原创素材。当前在线演示默认使用社区混合材质，仍可一键切换原创素材。</i></sub>
 </div>
 
 ---
@@ -286,7 +286,8 @@ pnpm dev:playground
 本项目以 [**MIT License**](./LICENSE) 开源，为独立社区项目，**并非 Minecraft 官方产品，亦未获得 Mojang AB 或 Microsoft Corporation 的批准或关联**。
 
 - 仓库内置的 `@craftcha/assets-default` 默认像素图标为 100% 原创程序化生成素材，采用 **CC0-1.0** 协议发布，不含任何 Mojang / Microsoft 版权贴图或音效文件。
-- `.zip` / `.jar` 材质包加载功能仅在运行时解析用户自行提供的材质包文件。
+- 在线 Playground 默认使用 112 个混合像素图标：REFI Textures（57 种）、Bauniclonia（29 种）、FamiliarCraft（25 种）和 1 个原创绊线钩图标。社区素材及改编采用 **CC BY-SA 4.0**；原创绊线钩采用 CC0-1.0，代码及 SDK 默认素材许可保持不变。详见 [材质署名](./apps/playground/public/community-texture-credits.html)、[逐项来源](./apps/playground/public/community-texture-credits.json) 和 [CC BY-SA 4.0 许可证](./apps/playground/public/community-textures-CC-BY-SA-4.0.txt)。
+- `.zip` / `.jar` 材质包加载功能仅在运行时解析用户自行提供的材质包文件。仅开发环境可通过 `?pack=local-mc` 显式加载本地已存在、被 Git 忽略的 `mc-pack.zip`；`?pack=default` 使用 CC0 原创素材。线上构建不包含本地资源包或官方原版素材。
 
 <br />
 

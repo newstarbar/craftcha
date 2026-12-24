@@ -1,17 +1,26 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 
+const publicAssets = [
+  'logo.svg',
+  'community-texture-credits.html',
+  'community-texture-credits.json',
+  'community-textures-CC-BY-SA-4.0.txt',
+] as const;
+
 export default defineConfig({
   base: './',
-  // Development packs are private. Allowlist the only public file the build needs.
+  // Explicit allowlist: the gitignored local Minecraft archive must never reach production.
   plugins: [{
-    name: 'craftcha-public-logo',
+    name: 'craftcha-public-assets',
     apply: 'build',
     generateBundle() {
-      this.emitFile({
-        type: 'asset', fileName: 'logo.svg',
-        source: readFileSync(new URL('./public/logo.svg', import.meta.url)),
-      });
+      for (const fileName of publicAssets) {
+        this.emitFile({
+          type: 'asset', fileName,
+          source: readFileSync(new URL(`./public/${fileName}`, import.meta.url)),
+        });
+      }
     },
   }],
   build: {

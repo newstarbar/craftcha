@@ -1237,3 +1237,7 @@ button:focus-visible {
     display: none;
   }
 }
+
+/* Community and original pack controls can wrap on narrow screens. */
+.pack-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.pack-actions .mini-btn:disabled { opacity: .5; cursor: not-allowed; }

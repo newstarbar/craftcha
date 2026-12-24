@@ -968,7 +968,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
          </div>`
       : `<div class="cc-cursor-stack hidden"></div>`;
 
-    const deviceLabel = isDesktop ? (isEn ? 'PC · MC 1:1' : '电脑端 · MC原版') : isEn ? 'Mobile Touch' : '移动端 · 触控';
+    const deviceLabel = isDesktop ? (isEn ? 'PC · MC controls' : '电脑端 · MC式操作') : isEn ? 'Mobile Touch' : '移动端 · 触控';
 
     const overlayHtml = this.renderStateOverlay(isEn);
     const rootClasses = [

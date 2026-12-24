@@ -1,0 +1,1580 @@
+{
+  "name": "Craftcha Community Mixed Pack",
+  "scope": "Playground only; SDK default procedural CC0 icons remain unchanged",
+  "changes": "Selected per-item public community textures, mapped to Craftcha item IDs, rendered block faces and entity textures as inventory icons where necessary, and normalized animated strips to a static frame where needed. Original Minecraft material was used for private visual comparison only and is not included.",
+  "sources": {
+    "refi": {
+      "name": "REFI Textures",
+      "author": "MysticTempest",
+      "source": "https://github.com/MysticTempest/REFI_Textures",
+      "revision": "ab86c832875212f3aff151687a8ccf5d63e67166",
+      "license": "CC-BY-SA-4.0",
+      "archiveSha256": "8b642624dca3bc225be3c172b30dfcbd68521474c90bef1d3e5d5e7b951df89b"
+    },
+    "familiar": {
+      "name": "FamiliarCraft",
+      "author": "Scout339; based on VoxeLibre and Pixel Perfection (XSSheep) contributors",
+      "source": "https://github.com/Scout339/FamiliarCraft-Luanti",
+      "revision": "main archive retrieved 2026-12-24",
+      "license": "CC-BY-SA-4.0",
+      "upstream": [
+        "https://git.minetest.land/VoxeLibre/VoxeLibre",
+        "https://www.planetminecraft.com/texture-pack/131pixel-perfection/"
+      ],
+      "archiveSha256": "d4386700cd7e856b506bb6f84815a72c0c8c2ab08b1364797e3e462ab6744ae7"
+    },
+    "bauniclonia": {
+      "name": "Bauniclonia",
+      "author": "Mirtilo",
+      "source": "https://codeberg.org/mirtilo/Bauniclonia",
+      "revision": "v1.4 (77318ecabc046efb2caa9237a9efb45c7b401523)",
+      "license": "CC-BY-SA-4.0",
+      "release": "https://content.luanti.org/packages/Mirtilo/bauniclonia/",
+      "archiveSha256": "1f36879b0c5824a262229058782a07436d134456ecac3f3caaa5d6d0c833a1ba"
+    },
+    "new": {
+      "name": "Craftcha original tripwire icon",
+      "author": "Craftcha contributors",
+      "source": "https://github.com/newstarbar/craftcha",
+      "revision": "Curated preview, 2026-12-24",
+      "license": "CC0-1.0"
+    }
+  },
+  "items": {
+    "oak_log": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/default_mcl_core/trees/default_tree_top.png",
+          "sha256": "11f48b598d9bb3a170c586fbeb7d180fdd960cc078d21c0cdbdf62e5e803fd2f"
+        },
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/default_mcl_core/trees/default_tree.png",
+          "sha256": "5eaf06756a53b60670baa411d257f575729ac29822780dd25160fe3ffb0f2b06"
+        }
+      ],
+      "outputSha256": "34ba0ffd02b85b4aa31bf8aeeadd256c83bf13ebfae2a06bbac3f45366e4f264",
+      "width": 32,
+      "height": 32
+    },
+    "birch_log": {
+      "source": "familiar",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/mcl_core_log_birch_top.png",
+          "sha256": "3029ef39f9efcc80e97b3edf00d87bbd50ce660ec730f02232da5c3928c0e4df"
+        },
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/mcl_core_log_birch.png",
+          "sha256": "c895ef22a2d68d99921917f6a8ee3d22f52ec3dadec94e88d0ffa4f81e44b647"
+        }
+      ],
+      "outputSha256": "f171059b19364272252b41c0fd217196ec7224991d6f9f177bf80212653b8b81",
+      "width": 32,
+      "height": 32
+    },
+    "spruce_log": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/default_mcl_core/trees/mcl_core_log_spruce_top.png",
+          "sha256": "a22e24fa0960b9335ce6e844f967481bc12fbc3d068d4cff122587c80078299b"
+        },
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/default_mcl_core/trees/mcl_core_log_spruce.png",
+          "sha256": "97fb9100f51f0c5226c2e987f2a1daba81f5cebe1990a3a188040a9b4373902f"
+        }
+      ],
+      "outputSha256": "35160421939fa37f1fe95ebc3ea0e4fa9b0989f15ec403f215d66dbc69fd753b",
+      "width": 32,
+      "height": 32
+    },
+    "cobblestone": {
+      "source": "familiar",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/default_cobble.png",
+          "sha256": "654e37d4f469f482da5e5a1ea995d2a9b2eb4729a434e4d78ed3f256d5795920"
+        }
+      ],
+      "outputSha256": "67a23494b98524566cb2ab35f29f49342484572a386ca2c4c2f0112b5092da1a",
+      "width": 32,
+      "height": 32
+    },
+    "blackstone": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/mcl_blackstone/mcl_blackstone_top.png",
+          "sha256": "92a7d6437f3011fcb1fdf04a46e936202e79fad133134badc9db59e109efcbeb"
+        },
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/mcl_blackstone/mcl_blackstone_side.png",
+          "sha256": "f7badb15a356ccd3f80d6b3975f074e3fe28090ad9b525ff36225792edaca79b"
+        }
+      ],
+      "outputSha256": "966a454407ae1890bb3bed509b0940aade3188a3a314b8cf37cc1ed4e1bc9f91",
+      "width": 32,
+      "height": 32
+    },
+    "iron_ingot": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_core/default_steel_ingot.png",
+          "sha256": "d7d3027312861638594a1f4a183fa0da1d86c85e6f97a8e18aa8125075019890"
+        }
+      ],
+      "outputSha256": "b2b970d5f2b6a9b55b885a13de3ed39555ba2a8a72a5327fb0986832eac47c9d",
+      "width": 16,
+      "height": 16
+    },
+    "gold_ingot": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_core/default_gold_ingot.png",
+          "sha256": "5327b8d8acc461968d94a4c6fcc68c9d713bdbfd1a06234b0fc35d3c18cde915"
+        }
+      ],
+      "outputSha256": "29cf53255901c4edc413f71f1df2bb29dee8496ef1bb666f94188f0abbaf424b",
+      "width": 16,
+      "height": 16
+    },
+    "diamond": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_core/default_diamond.png",
+          "sha256": "9a182a1506516a1fef32fc80fd2fefcbbb47f2e6d33bbfda962607817d70eb20"
+        }
+      ],
+      "outputSha256": "087d78805a7c89813ba7955676edade968b06e97f53156dab706fd551bffc9f6",
+      "width": 16,
+      "height": 16,
+      "selectionNote": "Gem silhouette and faceting are more recognizable than the larger REFI gem."
+    },
+    "coal": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/default_mcl_core/minerals_ores/default_coal_lump.png",
+          "sha256": "4e9f54d83c8f40f536e73e8ed380b265c9fa929a9113174a9cfe48e4cb9272e5"
+        }
+      ],
+      "outputSha256": "85cadada446abd889fa476ee4fb9634f08ef6e7309bd5070d543d95ccc878304",
+      "width": 16,
+      "height": 16
+    },
+    "redstone": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/REDSTONE/redstone_redstone_dust.png",
+          "sha256": "f0a1aeaa25a277d8c4d169ee739ac256d3033b16c0022cbc36eaf198a1b8165d"
+        }
+      ],
+      "outputSha256": "cd37aa0aceaabab42d52c5da9f6eef2da155c31a9cc2497419159a3cce9d5cef",
+      "width": 16,
+      "height": 16,
+      "selectionNote": "The uneven red dust pile is closer visually."
+    },
+    "flint": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/default_mcl_core/stone/default_flint.png",
+          "sha256": "8c47dbea255e1da46d4f2cdde3c0093a5aa63cb168e63c278d7bd2ef6b576c20"
+        }
+      ],
+      "outputSha256": "a97de0d21cf402a93e8ea51fb9993318accb2cb34378c796c2ffdf267b2d6871",
+      "width": 16,
+      "height": 16
+    },
+    "feather": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/mcl_mobitems/mcl_mobitems_feather.png",
+          "sha256": "713b8719302c12544cb44c8a83302d85c4f8cbc7bf16753c11479fb7ffeadb00"
+        }
+      ],
+      "outputSha256": "ef6218dd4d2b924babb079ccf6b17efa0787d63eac86ff28ecc3290ac0eec4fa",
+      "width": 16,
+      "height": 16
+    },
+    "string": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/farming_mcl_farming/farming_string.png",
+          "sha256": "c5d7b21c9e003414bd04ca6653d4879b9f0c21320d32970ee7b927edbe508a84"
+        }
+      ],
+      "outputSha256": "c6b63f42efa7f6a688711f460364c104e700dc40de5a3cdbc203bc383ff5cce0",
+      "width": 16,
+      "height": 16
+    },
+    "leather": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_mobitems/mcl_mobitems_leather.png",
+          "sha256": "d5361ccbc1e05d042693be433b4537cec52fa246e02b9701c8de922d7d820fb5"
+        }
+      ],
+      "outputSha256": "c90973ddc429f94af71c75d58bca9b1e2713e26ce26bb6ce833f51c659389aab",
+      "width": 16,
+      "height": 16
+    },
+    "sugar_cane": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_core/mcl_core_reeds.png",
+          "sha256": "f4b06dd5a15528b79dcb11f3bd6eefe2d2fce40ba22daffdefd17def6e105cad"
+        }
+      ],
+      "outputSha256": "83dca7fae3b9bbfcc619f099c31010a38563f5892845620b43e14941e4196a7c",
+      "width": 16,
+      "height": 16
+    },
+    "wheat": {
+      "source": "familiar",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/farming_wheat_harvested.png",
+          "sha256": "259655eae1566acbb065c661306446e57105c58fd91daede0a72322ea156bd14"
+        }
+      ],
+      "outputSha256": "3c574dd65d2829b18b1d70f9e8c92aba8963e2f64a75c83a591bd7f37a9d7dd1",
+      "width": 16,
+      "height": 16
+    },
+    "glass": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_core/default_glass.png",
+          "sha256": "63fc8d3112e023a5b2853a2ea6648033c74520d3d3d3a77e203a2c57ff095219"
+        }
+      ],
+      "outputSha256": "275fd6e44276a849ca87a94f61660d0c6eb706338e273e99db8d643a85a1e5d8",
+      "width": 32,
+      "height": 32
+    },
+    "obsidian": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/default_mcl_core/stone/default_obsidian.png",
+          "sha256": "7d4c458606234379291d0fd7c00ef7e2adf94bacf15bd74295b731ac1ff41f15"
+        }
+      ],
+      "outputSha256": "8aa46d7b8e920bccea0b5b02a575caf65f7802e95374caa2ef7f1d92e2ea4835",
+      "width": 32,
+      "height": 32
+    },
+    "slime_ball": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/mcl_mobitems/mcl_mobitems_slimeball.png",
+          "sha256": "2723e64c29cfb441c3f106067059aee4f396c1827fd06b6dee3cd795b7c5fdb4"
+        }
+      ],
+      "outputSha256": "659c13e401d17db1eaa90546d5a43fa846e1fb27c34187b5e235381136fad68e",
+      "width": 16,
+      "height": 16
+    },
+    "glowstone_dust": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/alternate_textures/texture_alts/mcl_nether_glowstone_dust_alt.png",
+          "sha256": "44c8fb9ad3b1abeba195ed618649b672dec2a3de4ebbea355d833407741ab28b"
+        }
+      ],
+      "outputSha256": "44c8fb9ad3b1abeba195ed618649b672dec2a3de4ebbea355d833407741ab28b",
+      "width": 16,
+      "height": 16,
+      "selectionNote": "Use the authors alternate golden glowstone dust rather than green."
+    },
+    "white_wool": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/wool_mcl_wool/wool_white.png",
+          "sha256": "6fbd5820c357f36259f614f2177e73c166b4c138b2fb2897141df895856ea20a"
+        }
+      ],
+      "outputSha256": "43f21a2364a02fa6ff1223817ff645a9bfb45016fe73eb90421c4504acd7a39e",
+      "width": 32,
+      "height": 32
+    },
+    "red_wool": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/wool_mcl_wool/wool_red.png",
+          "sha256": "438a44e68eb74ec41a12c6868a2e02d4bba23c836a5fd329b3d4d4d6304b932b"
+        }
+      ],
+      "outputSha256": "190de673e0be52cac923278661d1e14885ab7d7922e22ee2d16159cd7255f73f",
+      "width": 32,
+      "height": 32
+    },
+    "gunpowder": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/mcl_mobitems/default_gunpowder.png",
+          "sha256": "0c700791b9d7229902ca6a733f21af3892a5bf9ec54845f6211bd144453aed7c"
+        }
+      ],
+      "outputSha256": "ad7f60f957f56a7e99cf7d3cb836318148a4bbbf796a8de575bddb51c8800678",
+      "width": 16,
+      "height": 16
+    },
+    "sand": {
+      "source": "familiar",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/default_sand.png",
+          "sha256": "05d77cc4856219c589b51cc055bf7ca1e29b35fc98496bc3c4ecae106a670319"
+        }
+      ],
+      "outputSha256": "0e55bc02dd09d8d864640fdb74dbbc544006d9d2f8a8a669c35195e95ba1e4df",
+      "width": 32,
+      "height": 32
+    },
+    "apple": {
+      "source": "familiar",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/default_apple.png",
+          "sha256": "101e2c886a3cbb9d880dbee0c0b673e5bcfd0b64f98fcad9559d9efb59db402d"
+        }
+      ],
+      "outputSha256": "3830ea86d7d0d4e2adfe00c4d6d941c19ef010967dd019b39722b2419f2fc1de",
+      "width": 16,
+      "height": 16
+    },
+    "clay_ball": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_core/default_clay_lump.png",
+          "sha256": "e0f997c33fdf92d5d2cd3c4df41d35c5a7586221b5cc313eae516b553c9ca1ca"
+        }
+      ],
+      "outputSha256": "cbd3b745262b8131c647e67a551a692d2d49e431c75b58d9a86f42bc47e41421",
+      "width": 16,
+      "height": 16
+    },
+    "brick": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_core/default_clay_brick.png",
+          "sha256": "dd4868631f2eaccb6428ca9b865e100bd95f54f00810af050457fea9fc741fa5"
+        }
+      ],
+      "outputSha256": "07c43c63845d4ee71c7e5d4c2bf7d7163fd155f928be065a3c2be0647cc86a00",
+      "width": 16,
+      "height": 16,
+      "selectionNote": "Explicit red clay brick, rather than a brown lump."
+    },
+    "oak_planks": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/default_mcl_core/trees/default_wood.png",
+          "sha256": "973f089ee5518d048416c1fc3ec07a2c81426ac0c80e8dde3bf29b2c987d392d"
+        }
+      ],
+      "outputSha256": "36917c2251719a6518874cb80902cc418c707a8b5fc88cd9d66011721a6ecf12",
+      "width": 32,
+      "height": 32
+    },
+    "birch_planks": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/default_mcl_core/trees/mcl_core_planks_birch.png",
+          "sha256": "318d2f52c0996f8dc09fc72ecf9b460f7059123944b9c6c81bb6ce29fced6780"
+        }
+      ],
+      "outputSha256": "9f80ea14e42d64f4b11f62a82e92c50a819bdaf5eb9cad711b0b7f9869d8d802",
+      "width": 32,
+      "height": 32
+    },
+    "spruce_planks": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/default_mcl_core/trees/mcl_core_planks_spruce.png",
+          "sha256": "1d139cd0aa41d720c7b004ca5d8645d4a3c3ccf05016ef413b6ad85a28fbc9cb"
+        }
+      ],
+      "outputSha256": "b9d3a3d7dede2382d29cc1e41d9e59f2a06e307b7a72a36c2a3edc00d90de870",
+      "width": 32,
+      "height": 32
+    },
+    "stick": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/default_mcl_core/default_stick.png",
+          "sha256": "1b32014a0b0c9326ab1bd2d985c8f99373a6f20c8bb76b9b8f98a6c9cca01a54"
+        }
+      ],
+      "outputSha256": "04e0e439c8fb5aca1799c80eeb2ff9406f3e202de83531caee61a389860cf7fd",
+      "width": 16,
+      "height": 16,
+      "selectionNote": "Straight stick rather than a splintered branch."
+    },
+    "crafting_table": {
+      "source": "familiar",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/crafting_workbench_top.png",
+          "sha256": "b765b4a4bfa74c5b802fce32f616d8d4a5abcf7e53570d1fb3f704d82678f33d"
+        },
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/crafting_workbench_front.png",
+          "sha256": "e70a59860d1d38a23f78be525180c54c356be65866557cfe0110317f5db42f63"
+        },
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/crafting_workbench_side.png",
+          "sha256": "752d6e47af01edb00995adb4b17a0d01950aedfdd44de15e54bdcfc4f0819f89"
+        }
+      ],
+      "outputSha256": "42b28fcf1c71bd758c0aa99413899c6b2a1c4e9930e23e8f0e0a8e80d4d6e6b4",
+      "width": 32,
+      "height": 32,
+      "selectionNote": "Warmer brown workbench face and recognizably crafted block."
+    },
+    "chest": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/mcl_chests/mcl_chests_normal.png",
+          "sha256": "5f9f9163c213bf54f9cd1851ecb2509c5d9d4cb668f679c75cac1e449eb4754c"
+        }
+      ],
+      "outputSha256": "ec8ec8435a264773699967d7f423cba77fe4d5c209ce22ae0779d15d82393d5d",
+      "width": 32,
+      "height": 32
+    },
+    "furnace": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/default_mcl_core/default_furnace_top.png",
+          "sha256": "6c2ca86443aa8aa229a4a27dc92fa19479b04fbccff3678aa47801d2f7997714"
+        },
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/default_mcl_core/default_furnace_front.png",
+          "sha256": "a9cf79c025286aaa259f3520ead277d48c425e9570fcf189e58f93a0bfe1ee4b"
+        },
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/default_mcl_core/default_furnace_side.png",
+          "sha256": "d00b6ca5dfaca147cf34a2c56671dff3c6bcce32d3bf62b35c6a8ccf9e8f53ef"
+        }
+      ],
+      "outputSha256": "f3f99e475966edae269182a2f6c73f42004b15321d817137ade4da7685600a33",
+      "width": 32,
+      "height": 32
+    },
+    "paper": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_core/default_paper.png",
+          "sha256": "65c89a539311ebe31fe3e7d9ba951396011dd8cd8190c37fbe8d9a3b193a59c1"
+        }
+      ],
+      "outputSha256": "b98256f464cf73a1f83697e057e4405fa95f4489aec499e04c21a9ec5bff75c1",
+      "width": 16,
+      "height": 16
+    },
+    "book": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_books/default_book.png",
+          "sha256": "300f26bcdc2413843d242210cc249e56ebe20ae5821de7a20e05ada8f126d3a4"
+        }
+      ],
+      "outputSha256": "75ee064446a85f5744e10624a3409e7185371a62ff20ee49777b2b29c13f826c",
+      "width": 16,
+      "height": 16
+    },
+    "bookshelf": {
+      "source": "familiar",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/default_wood.png",
+          "sha256": "71dcfd3297ba1b5f9c1a50dbc798ff17c1cc0767ac994e5dc9b98d286f60e3d5"
+        },
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/default_bookshelf.png",
+          "sha256": "8d5fafb45458845282815b5b0ce22883b83587d5fa8eed27756e89a4e1f93e44"
+        }
+      ],
+      "outputSha256": "b2d62637dbba161b592b62226274929c14b3df84be3b7bf6e994d640dff98169",
+      "width": 32,
+      "height": 32
+    },
+    "bread": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/farming_mcl_farming/farming_bread.png",
+          "sha256": "9dfa61b01123ac16c6fb3a293ff47da79378075dbe2a15c1c233a1fed299a5aa"
+        }
+      ],
+      "outputSha256": "daa8e158179564329633bd6ba11d39f727033f33dbf8594fac8254bd6c27ecf9",
+      "width": 16,
+      "height": 16
+    },
+    "bucket": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_buckets/bucket.png",
+          "sha256": "76c3d67ad3a07bf47a7ce49c72bb0d236a17cb031fb67caa0dad16ff9db0be6a"
+        }
+      ],
+      "outputSha256": "dc38cbf2d1fb64ef6a5aecc79765ec45160238fee3b2c04779039b6924fd9a6f",
+      "width": 16,
+      "height": 16
+    },
+    "shears": {
+      "source": "familiar",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/default_tool_shears.png",
+          "sha256": "666420ce5029117b1ecdd4405262a5e680495ad9a3bec8ed1b12e241cfeab0cf"
+        }
+      ],
+      "outputSha256": "d57b5f6cb597599d51e7e5fd16ef1cf9e03d03180519f4c2ed5335a21ff2a9b6",
+      "width": 16,
+      "height": 16
+    },
+    "flint_and_steel": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/fire_mcl_fire/mcl_fire_flint_and_steel.png",
+          "sha256": "5d155b1549c6b372c1a9cb607854ed1efb37c90e35366798e87ebbb8fbc34a58"
+        }
+      ],
+      "outputSha256": "f6cd6f567f99ef0e399f4e1bb03fbf489c00dd8c1f75db7ae349729a556ab32a",
+      "width": 16,
+      "height": 16
+    },
+    "compass": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/mcl_compass/mcl_compass_compass_00.png",
+          "sha256": "c81c28c32f50d81e44d4c90534e598d5917dbf0c411fe2d6a24e50256ae5e309"
+        }
+      ],
+      "outputSha256": "e61bf7cad932b6ed5d7551f1dbd394cbcadda71d44aa7766a064c280489c5034",
+      "width": 16,
+      "height": 16
+    },
+    "clock": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/mcl_clock/mcl_clock_clock_00.png",
+          "sha256": "a451b676dc48b584901a622ce8fc6a3db3c5c48d0e4979b0bad8adb92f913005"
+        }
+      ],
+      "outputSha256": "18c2f5b575444705c7237e836cfd90cda10f297ef19aff3aa6d686063b7714f3",
+      "width": 16,
+      "height": 16
+    },
+    "iron_bars": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/xpanes/xpanes_item_steel_bar.png",
+          "sha256": "3de0bb18e297a246fed59507814234e9bf8b95042acb2250783dfda2cc8914fc"
+        }
+      ],
+      "outputSha256": "d4c2e71c7e5d69acd4d38c0a5a396c6c5ace832b135b72143f2bffb090e982fc",
+      "width": 16,
+      "height": 16
+    },
+    "oak_door": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/doors_mcl_doors/doors_item_wood.png",
+          "sha256": "d807590e143c94dfc442f1323435dc118519f6b0bb596d4a6d8206e0c0d477b4"
+        }
+      ],
+      "outputSha256": "568b1b2438bc797ab6549e0b3ec9e75a23b9032bf33e91ee14fcc2f142ad9216",
+      "width": 16,
+      "height": 16
+    },
+    "oak_trapdoor": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/doors_mcl_doors/doors_trapdoor.png",
+          "sha256": "580c3d1e375e0f8b20871acef1338d0ae0dcf51c68ba6f5dab2420db187958d4"
+        }
+      ],
+      "outputSha256": "3f5a3fcf60709a1f3e0a042d835d2ab9c78212cbebe0512ec58f0e9e2026d922",
+      "width": 32,
+      "height": 32
+    },
+    "oak_slab": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/default_mcl_core/trees/default_wood.png",
+          "sha256": "973f089ee5518d048416c1fc3ec07a2c81426ac0c80e8dde3bf29b2c987d392d"
+        }
+      ],
+      "outputSha256": "0ea0549c2180e9e8f6f6f36ba9728cdad1eb6e046bea8764e77662254d50710e",
+      "width": 32,
+      "height": 32
+    },
+    "oak_stairs": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/default_mcl_core/trees/default_wood.png",
+          "sha256": "973f089ee5518d048416c1fc3ec07a2c81426ac0c80e8dde3bf29b2c987d392d"
+        }
+      ],
+      "outputSha256": "14ed4d13ed6e5a1246fd0c1e2a0a7735b48f141705726920d7591e023421df23",
+      "width": 32,
+      "height": 32
+    },
+    "oak_boat": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/boats_mcl_boats/mcl_boats_oak_boat.png",
+          "sha256": "4e966823ca80ca3b4b5be26ebe807f319e138c5337d2f999fcad1db1ee7cbb96"
+        }
+      ],
+      "outputSha256": "775d5772e081da3e0611f4b9116dfc261f51bd6a237a68407221c6eca2755cf1",
+      "width": 16,
+      "height": 16
+    },
+    "bowl": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_core/mcl_core_bowl.png",
+          "sha256": "44bda4e533c5c0da1667646ea40d1c522cbbadb0b4e87fc10135aae38826be36"
+        }
+      ],
+      "outputSha256": "63791b57cbd07c70941484e6a6b3ba6e5f3a5d31bf8a0ad055df11296f786ae1",
+      "width": 16,
+      "height": 16
+    },
+    "oak_button": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/default_mcl_core/trees/default_wood.png",
+          "sha256": "973f089ee5518d048416c1fc3ec07a2c81426ac0c80e8dde3bf29b2c987d392d"
+        }
+      ],
+      "outputSha256": "b19986a68cb54f0a5eeb17b0c56824c0e00149b2eb560a03441f843e331dc261",
+      "width": 32,
+      "height": 32,
+      "selectionNote": "Keep wood shapes consistent with selected oak planks."
+    },
+    "oak_pressure_plate": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/default_mcl_core/trees/default_wood.png",
+          "sha256": "973f089ee5518d048416c1fc3ec07a2c81426ac0c80e8dde3bf29b2c987d392d"
+        }
+      ],
+      "outputSha256": "466fe1f593e46b45144f4169ecc7f9f7d0444502100a741a69382203699986eb",
+      "width": 32,
+      "height": 32
+    },
+    "tnt": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_tnt/default_tnt_top.png",
+          "sha256": "e8a5ae5dba541aa7a17ca131d0f212bb6b03807f29bd01f1d9472d4b8cdf38c3"
+        },
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_tnt/default_tnt_side.png",
+          "sha256": "c44b60ed939dab35a929f040a3e7deae4402dcf830118d7fad2405a220b9c925"
+        }
+      ],
+      "outputSha256": "852642ea9214905f3e020339d26e90413cee3958519572b4a8e5836aa941dba9",
+      "width": 32,
+      "height": 32
+    },
+    "golden_apple": {
+      "source": "familiar",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/mcl_core_apple_golden.png",
+          "sha256": "91686b65e27f77ff026f7470eb23128d26bc66342fd880e189a7b577c90760df"
+        }
+      ],
+      "outputSha256": "734431182098dd56a1c8de545442507754fba87f99702e418a70deb083236fdd",
+      "width": 16,
+      "height": 16
+    },
+    "glass_bottle": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/vessels_mcl_potions/mcl_potions_potion_bottle_empty.png",
+          "sha256": "066cfffd72049a547acb56f300eda7ad403ea6603f4e889f71ac1c84b07c0eb2"
+        }
+      ],
+      "outputSha256": "5b84ef9210d3fcbcf5389b096c7d31354ffc35f7e102d50e63e1a8d43fa01b4d",
+      "width": 16,
+      "height": 16
+    },
+    "glass_pane": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_core/default_glass.png",
+          "sha256": "63fc8d3112e023a5b2853a2ea6648033c74520d3d3d3a77e203a2c57ff095219"
+        }
+      ],
+      "outputSha256": "3b67e4708608363d4a1aa819503f3e302422dbb1d0b15c438cbbc52804a1580f",
+      "width": 16,
+      "height": 16
+    },
+    "iron_block": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/default_mcl_core/minerals_ores/default_steel_block.png",
+          "sha256": "d322fd05205533d1b99d303e4e06a2507b73f7b92c07a9322ee533dca44cc1e8"
+        }
+      ],
+      "outputSha256": "9a24dad45cef14c39dd90b086abc8ae56405aec72adb0a820f315c968d313b7e",
+      "width": 32,
+      "height": 32
+    },
+    "gold_block": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_core/default_gold_block.png",
+          "sha256": "16733db06650ba137ebe3924d39a8ae558feb474e4c6b41ee9d7bdb2843cd17e"
+        }
+      ],
+      "outputSha256": "a4b065e71984fc679840508fb119982ad64736796faedfe9783a019ee9c182b5",
+      "width": 32,
+      "height": 32
+    },
+    "diamond_block": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_core/default_diamond_block.png",
+          "sha256": "6588e65e47150cbca5d9b9994976f7128c76ebc1114117d4d897ff3e907ca3f3"
+        }
+      ],
+      "outputSha256": "7a13ba518733a94043b165d57ff78c2d32dc7395976b2e0bf7b18e411e11b8ed",
+      "width": 32,
+      "height": 32
+    },
+    "redstone_block": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/redstone/mesecons_torch/redstone_redstone_block.png",
+          "sha256": "dfeac4a8fde20adccc649764149407c130d2f2378e7feff0730e019c0544f028"
+        }
+      ],
+      "outputSha256": "2449b5d1021ec0e4767659b72ff9050ed18dc1856fc9e8a923d7458c2f2450f7",
+      "width": 32,
+      "height": 32
+    },
+    "coal_block": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_core/default_coal_block.png",
+          "sha256": "5f62e7df30b17376a1a96c3b25bdca1c0a3164cade0d283f014f98c6e02811c8"
+        }
+      ],
+      "outputSha256": "c76c44ed57d950863794e4b2be8aa9871d30c92105f54cf4782cb884312a8c7f",
+      "width": 32,
+      "height": 32
+    },
+    "hay_block": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_farming/mcl_farming_hayblock_top.png",
+          "sha256": "3ccc5df3bd20bd95bcaddae90e75fe6011eb8f4b88902c98f564a82c065de12c"
+        },
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_farming/mcl_farming_hayblock_side.png",
+          "sha256": "ea765e715a91740113263330d4eea29982be39e08dc2729cbad8d882fa9cfacc"
+        }
+      ],
+      "outputSha256": "6f67afdb1378ee88a1d20b346da4b900920954938eff1a7b98c8eca525366be5",
+      "width": 32,
+      "height": 32,
+      "selectionNote": "Wheat-colored rather than green hay. Consider a golden variant later."
+    },
+    "glowstone": {
+      "source": "familiar",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/mcl_nether_glowstone.png",
+          "sha256": "0e250b3618ab38d895224f9a5f272f02cbe9b920667e1ccc4030deb76907dcda"
+        }
+      ],
+      "outputSha256": "e4c0bc3ef0a08d5789d2e9be642c1f705d82aa3564d1add0bf0fbd6a58aabbc5",
+      "width": 32,
+      "height": 32
+    },
+    "clay": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_core/default_clay.png",
+          "sha256": "edbaa16b73daa5280fd5793a37f29f88a1023a06c1ac3adba18db51562840f03"
+        }
+      ],
+      "outputSha256": "59f1ecfaed92b626ce53f9671e0f5f577dcb1b6143c7f60616e86cfd220a6e40",
+      "width": 32,
+      "height": 32
+    },
+    "bricks": {
+      "source": "familiar",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/default_brick.png",
+          "sha256": "b67a541d920bfffbc071ede170a9a3bcdb639a3b6f6c2e59f61dda4062a4cded"
+        }
+      ],
+      "outputSha256": "f87cdb84dfe57d988dc6e82d80d3c30e4e56a679c9867a0813701adb8a5b264a",
+      "width": 32,
+      "height": 32
+    },
+    "iron_helmet": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_armor/mcl_armor_inv_helmet_iron.png",
+          "sha256": "ee913c039630b124a34a7f1fba399f3fb04b164721ccf9f26a2723b76dae390c"
+        }
+      ],
+      "outputSha256": "ba9f480f164374b928d1b892bcc743780c01a47829eb0214fa19bf4a2582ed3c",
+      "width": 16,
+      "height": 16
+    },
+    "iron_chestplate": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_armor/mcl_armor_inv_chestplate_iron.png",
+          "sha256": "1826e228c881396d92dd6321969c13dd6b35e6beebf09a7daeb0651066feb14d"
+        }
+      ],
+      "outputSha256": "49ba4bdaec3f0feed1104faa8e772e96220ff6ba45f2e68191921907414f1842",
+      "width": 16,
+      "height": 16,
+      "selectionNote": "Keep iron armor shading and outlines in the same family."
+    },
+    "iron_leggings": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_armor/mcl_armor_inv_leggings_iron.png",
+          "sha256": "71c5e3c3c552ec3c7258605a0e76bd8676e4e1ca9745525887af934aa53290bc"
+        }
+      ],
+      "outputSha256": "c36786f5ea3147f39f215b24a83663d6724607acdaef893c78f0c645550ecd0e",
+      "width": 16,
+      "height": 16
+    },
+    "iron_boots": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_armor/mcl_armor_inv_boots_iron.png",
+          "sha256": "3360700a7c263ac02f21102b6edf3f785de2fbf9b5bfc31b0f66437177608978"
+        }
+      ],
+      "outputSha256": "bbeca553e370a2cf6c61d1146fc5c7afbc9a2edf8af75c93870f325b954127e4",
+      "width": 16,
+      "height": 16
+    },
+    "white_bed": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/beds_mcl_beds/mcl_beds_bed_white_inv.png",
+          "sha256": "92a3f2c22c165243273161d3e53eec98435b53dc8dda0275667e67058f8ba860"
+        }
+      ],
+      "outputSha256": "7ebca6758a8285f1b0e873de433339d58b03fd2951342fdaf3893e6467d8bbee",
+      "width": 16,
+      "height": 16
+    },
+    "white_carpet": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/wool_mcl_wool/wool_white.png",
+          "sha256": "6fbd5820c357f36259f614f2177e73c166b4c138b2fb2897141df895856ea20a"
+        }
+      ],
+      "outputSha256": "5dfa7d0808490cbdd85ed0c336028aae6328336cf663ff4aa2d08bbeed154257",
+      "width": 32,
+      "height": 32
+    },
+    "torch": {
+      "source": "familiar",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/default_torch_on_floor.png",
+          "sha256": "ca13dc8bc30575d849cb7b20e10c868967fa29252c98f281f719f274d093403a"
+        }
+      ],
+      "outputSha256": "8d99858c16869c63b75fef175316d800e3cce60e52bf3f777e0c144870018b70",
+      "width": 16,
+      "height": 16
+    },
+    "redstone_torch": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/redstone/mesecons_torch/redstone_torch_inv.png",
+          "sha256": "68e5b0b213b80e8d60fa455b486ab8759c8ed95e1ea1bce080d5e81c0a839cc9"
+        }
+      ],
+      "outputSha256": "26216df3250b28e679d75d6070bd761a4d75db64930999e868d0565d13b647ea",
+      "width": 16,
+      "height": 16
+    },
+    "lever": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/redstone/mesecons_walllever/redstone_lever.png",
+          "sha256": "0dd1c9a58785e0f0417c47c89f072d361332a3ca177b13ceb4a26e674e972efe"
+        }
+      ],
+      "outputSha256": "7a39045309eb6fc9b0428df26640655e6aa8617b7d1b5b24a682147a1c0e24ec",
+      "width": 16,
+      "height": 16,
+      "selectionNote": "Prefer complete lever with mounting base to an isolated stick."
+    },
+    "ladder": {
+      "source": "familiar",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/default_ladder.png",
+          "sha256": "99b2ffcd9507681a3caedc086670fc3c69501de49c6e2ad2a186536b1e03ad02"
+        }
+      ],
+      "outputSha256": "ff0d0263eacd33904c0992fbf3a6003fbff70eb904a6800d29c47985788d819f",
+      "width": 16,
+      "height": 16
+    },
+    "oak_fence": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/default_mcl_core/trees/default_wood.png",
+          "sha256": "973f089ee5518d048416c1fc3ec07a2c81426ac0c80e8dde3bf29b2c987d392d"
+        }
+      ],
+      "outputSha256": "5e09901d46948fbf3821bc537fb06dcc840b178adb40a33e38bac2abff42df6a",
+      "width": 32,
+      "height": 32
+    },
+    "oak_fence_gate": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/default_mcl_core/trees/default_wood.png",
+          "sha256": "973f089ee5518d048416c1fc3ec07a2c81426ac0c80e8dde3bf29b2c987d392d"
+        }
+      ],
+      "outputSha256": "42f7b543637ee4680bd6b401708158491ad8137c5a1fc8e218e8a9435bcd9e74",
+      "width": 32,
+      "height": 32
+    },
+    "oak_sign": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/mcl_signs/mcl_signs_inv_wood.png",
+          "sha256": "b7404e7909fcf909cbfbafe54cb76eeac65e132514f8a674db583ed94373d433"
+        }
+      ],
+      "outputSha256": "4700f5d9f123037d32668792b3b12cc8fb450a137e0cab15bb72a47aa7e40e97",
+      "width": 16,
+      "height": 16
+    },
+    "wooden_pickaxe": {
+      "source": "familiar",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/default_tool_woodpick.png",
+          "sha256": "95d980d3b4d6c1d21737937997f1347d4fa4b1873a937074d53498e3ce665fca"
+        }
+      ],
+      "outputSha256": "014d24adf8efe10bd4cad662f4c7f5746d68d768ea2d08744fc88b3d1952711a",
+      "width": 16,
+      "height": 16
+    },
+    "wooden_sword": {
+      "source": "familiar",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/default_tool_woodsword.png",
+          "sha256": "91ea0d5ea87adc50a78a1c4711c18f22754e2f65d7e948c90a0e040494e85c41"
+        }
+      ],
+      "outputSha256": "1e724a71149883d4eb62f72c80ca03b82ca5eb3fc0239593155c7355a9e76bd1",
+      "width": 16,
+      "height": 16
+    },
+    "stone_pickaxe": {
+      "source": "familiar",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/default_tool_stonepick.png",
+          "sha256": "8d8b990ccca492bb0be1c4f8d9cbf3a49c6cb431d76045b768e02a81d4778246"
+        }
+      ],
+      "outputSha256": "6bf5d090a7ea464a76ebf7a2414de0ba1bc8b25c65b0dc9437607c139446df0d",
+      "width": 16,
+      "height": 16
+    },
+    "stone_axe": {
+      "source": "familiar",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/default_tool_stoneaxe.png",
+          "sha256": "2f66239e75bb1e19504d0a7c4ae72db452939fb313c1e9ca2f3293a1e7d39bea"
+        }
+      ],
+      "outputSha256": "7b2f0abc926d77e24e79a0d85e85b2659ab4201d04368f18ef0bc51b5a4330ee",
+      "width": 16,
+      "height": 16
+    },
+    "stone_shovel": {
+      "source": "familiar",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/default_tool_stoneshovel.png",
+          "sha256": "d4887835bf468a64051ee69a1784eeab606123cac125e87157a3d29cfeceeb87"
+        }
+      ],
+      "outputSha256": "6c8d2306c01186eea05ae45cf41be2c8c6ae0ef2d5f1fbb08dcebfb6f2fab776",
+      "width": 16,
+      "height": 16
+    },
+    "stone_sword": {
+      "source": "familiar",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/default_tool_stonesword.png",
+          "sha256": "76e22f1085c5b845036d26224fa72365bf54aed55be379398c7cb6ceb54d9348"
+        }
+      ],
+      "outputSha256": "dc652d341a9bfb39d1166e6290a81f05078d2c9384b68a2b48035e001d2f3351",
+      "width": 16,
+      "height": 16
+    },
+    "stone_hoe": {
+      "source": "familiar",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/farming_tool_stonehoe.png",
+          "sha256": "e8e5c636413359df76559ae35caa019331933f9c12d9c501fe43962dc9c17243"
+        }
+      ],
+      "outputSha256": "ab9cc4198c6b6f89efc0f6229f2060c28ce72b7d049ed1a9042268528d6d788e",
+      "width": 16,
+      "height": 16
+    },
+    "iron_pickaxe": {
+      "source": "familiar",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/default_tool_steelpick.png",
+          "sha256": "6031d5d643c849c90b63b8beacf54d5a30b779b71844ebec4df15a6eb1bf67fa"
+        }
+      ],
+      "outputSha256": "b0c4d450535120dd72995466370da29887660555de3fcafd741d76dc3ee689ff",
+      "width": 16,
+      "height": 16
+    },
+    "iron_axe": {
+      "source": "familiar",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/default_tool_steelaxe.png",
+          "sha256": "d6db97f909e7feeab9c288e03566d4819bfc6c884191ff64aa561a67e9c3b243"
+        }
+      ],
+      "outputSha256": "42e93e0b5642bcf71e3961d83bbbed315236056eb9f8c6a34a429c0b72ab3010",
+      "width": 16,
+      "height": 16
+    },
+    "iron_sword": {
+      "source": "familiar",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/default_tool_steelsword.png",
+          "sha256": "69c68db0f690fc41f26e15897f378026be85203313eed65ed431e136e604b03b"
+        }
+      ],
+      "outputSha256": "5e4e8fc8353984f74cf01ca2bc6d2f4c2b504182710571923798908d7e536aff",
+      "width": 16,
+      "height": 16
+    },
+    "diamond_pickaxe": {
+      "source": "familiar",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/default_tool_diamondpick.png",
+          "sha256": "e499f60d32aef7de65e8bb4f3ed842e3a2bdb62ec8d629a1e9e837e07a863b8f"
+        }
+      ],
+      "outputSha256": "140aca8a9b0561714e98cf71e329857fe41032b426eeb42941d16557d1eb1dad",
+      "width": 16,
+      "height": 16
+    },
+    "diamond_sword": {
+      "source": "familiar",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "FamiliarCraft-Luanti-main/textures/default_tool_diamondsword.png",
+          "sha256": "36cab3fae0f46b1b131c3114933b6bb55db052771527c70a4506d2bb75e4bb29"
+        }
+      ],
+      "outputSha256": "4f76c413fe70bc8bf3f1749a2d7647a38c4d4e33a6b4115eb6ec5c3b231a4edf",
+      "width": 17,
+      "height": 16
+    },
+    "bow": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_bows/mcl_bows_bow.png",
+          "sha256": "af0450d8e2cca2ff5adaff5fa44acea6b35996df38ef67952f069060ff7c75dd"
+        }
+      ],
+      "outputSha256": "e9f4790e6dfc9c2ceb790e46ec3a5ccb8c0afb91a7fd5dc5b3658b9f2e002197",
+      "width": 16,
+      "height": 16
+    },
+    "arrow": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_bows/mcl_bows_arrow_inv.png",
+          "sha256": "667e4b65bc2dcedc8da0963e5a3fabf525240d59c6d3ddfcb9cff631ab17dfd6"
+        }
+      ],
+      "outputSha256": "f6ead677c197fcecee946627aaeca46713bc8c713f4569298780fe07c478200e",
+      "width": 16,
+      "height": 16
+    },
+    "fishing_rod": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ITEMS/mcl_fishing/mcl_fishing_fishing_rod.png",
+          "sha256": "b2c673939d324fac4105973e9a787089bd6d0939abec06b85d616be104657fae"
+        }
+      ],
+      "outputSha256": "3ce65f470548cc1c3cec0c83ac0719b22f46b87b3f92b9efbe78651fe02a2fc9",
+      "width": 16,
+      "height": 16
+    },
+    "rail": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ENTITIES/mcl_minecarts/default_rail.png",
+          "sha256": "98cde52be8fff4d923aa70af1ffda5037bc10e59bad01c69c31077363b4de726"
+        }
+      ],
+      "outputSha256": "37df992cd9d78d838aade8d997ab85fc07e8ef76eb636b14f352d5e101ef244f",
+      "width": 16,
+      "height": 16
+    },
+    "powered_rail": {
+      "source": "bauniclonia",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "bauniclonia/mineclonia/ENTITIES/mcl_minecarts/mcl_minecarts_rail_golden.png",
+          "sha256": "ac6aa548776e394eef1357ce86f0dfc062c3db3e886e6649d68c208bdeec4ec0"
+        }
+      ],
+      "outputSha256": "4cb1263fbf56f4c8174d8041783188b6a892b9fd257592b7b9cc994564aeccbc",
+      "width": 16,
+      "height": 16
+    },
+    "shield": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/mcl_shields/mcl_shield_base_nopattern.png",
+          "sha256": "f88c36cb9b71637664a462da608dfa70383bb866cb17113229fdba3a5bfb1bc2"
+        }
+      ],
+      "outputSha256": "001377bea4de26dbae717c42102f979eaded9abf90450ae007c1248b39066165",
+      "width": 32,
+      "height": 32
+    },
+    "piston": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/redstone/mesecons_pistons/mesecons_piston_pusher_front.png",
+          "sha256": "f8f08f7b6f27b31dbfea6de1811c951bf583baea4699fe6fe354569edd3bd4b9"
+        },
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/redstone/mesecons_pistons/mesecons_piston_bottom.png",
+          "sha256": "c5c12c923341c730fbd4f584d4b111af70dc628dd9188324c2bfc6466c04ac78"
+        }
+      ],
+      "outputSha256": "3647f8200a3cd4346f47c6e80443cdb8e511451ac1bc4a54730af9deb7009468",
+      "width": 32,
+      "height": 32
+    },
+    "sticky_piston": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/redstone/mesecons_pistons/mesecons_piston_pusher_front_sticky.png",
+          "sha256": "8bdea814f145a3789a76415f2a10797c4bec5878b23958630e510663f142a988"
+        },
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/redstone/mesecons_pistons/mesecons_piston_bottom.png",
+          "sha256": "c5c12c923341c730fbd4f584d4b111af70dc628dd9188324c2bfc6466c04ac78"
+        }
+      ],
+      "outputSha256": "039da27093a6c47aee0d67ffc44eee30686bd67a82ad95714413b6422ba85bc6",
+      "width": 32,
+      "height": 32
+    },
+    "enchanting_table": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/mcl_enchanting/mcl_enchanting_table_top.png",
+          "sha256": "161c312eb0fb03c85eda06098469462bcba9edcead773da3014cbb2373e373fd"
+        },
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/mcl_enchanting/mcl_enchanting_table_side.png",
+          "sha256": "8d0fecd768dfd00aefd9230781c0c8a8cd8e7e11ca67d24deade44ed85802b44"
+        }
+      ],
+      "outputSha256": "1d30a84068a5f8073d998c555739b057458a0557dfcefaed8dadf934bd57b663",
+      "width": 32,
+      "height": 32
+    },
+    "hopper": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/cauldrons_hoppers/mcl_hoppers_item.png",
+          "sha256": "6f5411dca7dc0cffbf3f5b5928680a23ae06abd1a5bac1edeb0491ab9fb1b559"
+        }
+      ],
+      "outputSha256": "3a29311ec4f68b086b80b6ab7378495d9c9ba87fd1ccc076bbe0be3fa03a3140",
+      "width": 16,
+      "height": 16
+    },
+    "dispenser": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/default_mcl_core/default_furnace_top.png",
+          "sha256": "6c2ca86443aa8aa229a4a27dc92fa19479b04fbccff3678aa47801d2f7997714"
+        },
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/redstone/mcl_dispensers_droppers/mcl_dispensers_dispenser_front_horizontal.png",
+          "sha256": "e24f3d5c0c63d3420113e4b19c763f4d68b27a5288ac805778da7509ca486620"
+        },
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/default_mcl_core/default_furnace_side.png",
+          "sha256": "d00b6ca5dfaca147cf34a2c56671dff3c6bcce32d3bf62b35c6a8ccf9e8f53ef"
+        }
+      ],
+      "outputSha256": "f5bae60c3a99df449941943c24fe5955a90bb8da831c617d354d1861ff3b0338",
+      "width": 32,
+      "height": 32
+    },
+    "note_block": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/redstone/mesecons_noteblock/mesecons_noteblock.png",
+          "sha256": "2d89f8987cd738e12e601fbba94114483e87d5bb14ded0c59b1107a248ee2554"
+        }
+      ],
+      "outputSha256": "c5bb9f43c4df44d77210876ed8b367b3dc561c69a16c1ecbe7bda82a3adad7ff",
+      "width": 32,
+      "height": 32
+    },
+    "jukebox": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/mcl_jukebox/mcl_jukebox_top.png",
+          "sha256": "45320d25825769f48e9febc0a9677e5ead0888e29d0237329aa1329ecda0c017"
+        },
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/mcl_jukebox/mcl_jukebox_side.png",
+          "sha256": "deba0117fc15dc21d97336088dcadc07518efeb5bc23b67e054763b663d5ef36"
+        }
+      ],
+      "outputSha256": "859b586b9c27f00842cd64414f4a2712a9e63579ece93c338e9050c0c0b080f8",
+      "width": 32,
+      "height": 32
+    },
+    "painting": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/paintings_itemframes_banners/mcl_paintings_painting.png",
+          "sha256": "7b8e073cfa817dc30b90fef573b2fb4bdc77e7fc9652ae9821d20dc665350574"
+        }
+      ],
+      "outputSha256": "3628228546506bb5a087dc9bb4c4f482042509b363e5585a04ba5d4e6766662f",
+      "width": 16,
+      "height": 16
+    },
+    "item_frame": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/paintings_itemframes_banners/mcl_itemframes_item_frame_inv.png",
+          "sha256": "f90ec5d46d0021fb71ee30c78aac39c6dea233f03ab86f93f5c054905c176d7c"
+        }
+      ],
+      "outputSha256": "f8c7b63877f23faf6f6a35ec6410c3570fc63fcd356d06a6f72275d5d0f4c0d5",
+      "width": 16,
+      "height": 16
+    },
+    "campfire": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/mcl_campfires/mcl_campfires_campfire_inv.png",
+          "sha256": "d7720e08135015007720092fcfc0b423d5db6f1558728f070e610b90c473a8e5"
+        }
+      ],
+      "outputSha256": "dfce4b445f83cc796b8aa1050bae9e836f92a4aea5a5894398613b691e447898",
+      "width": 16,
+      "height": 16
+    },
+    "minecart": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/carts_mcl_minecarts/mcl_minecarts_minecart_normal.png",
+          "sha256": "801e672afe48776cecc3dc9d9e652e54b8a564bdf2549ecbcc734259826fa768"
+        }
+      ],
+      "outputSha256": "f19c3ee486db359fcfa991ca5c2cf712a9d792113ed65c69f509b777d52a4d38",
+      "width": 16,
+      "height": 16
+    },
+    "chest_minecart": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/carts_mcl_minecarts/mcl_minecarts_minecart_chest.png",
+          "sha256": "e2f63c5399a353af936be4554aca2a3d4ce03d51f3a51ac338869cb14697ee55"
+        }
+      ],
+      "outputSha256": "ffd7909e8e446394a511fba28854b0852872c050892ff93001a70de216c50cb0",
+      "width": 16,
+      "height": 16
+    },
+    "hopper_minecart": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/carts_mcl_minecarts/mcl_minecarts_minecart_hopper.png",
+          "sha256": "83db8b9edd5b5d74c83ea80523d0a72178961d0d16e7207b5345db3d196f6cd1"
+        }
+      ],
+      "outputSha256": "a267e916aa23a4c977b12ea5c43baaf9bcca82e513f3d5094510c60f4e05fd2e",
+      "width": 16,
+      "height": 16
+    },
+    "tnt_minecart": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/carts_mcl_minecarts/mcl_minecarts_minecart_tnt.png",
+          "sha256": "05fab90026567cfb6dd0446f8657c0e74ae86f6dab24cd532e81b04f46fa0833"
+        }
+      ],
+      "outputSha256": "9cc3c07f366305a441cdd0b61ed4ff040e35fb81d90980c0df12e29fdb5d4f17",
+      "width": 16,
+      "height": 16
+    },
+    "tripwire_hook": {
+      "source": "new",
+      "license": "CC0-1.0",
+      "sources": [
+        {
+          "path": "locally authored tripwire_hook.png (new artwork; no third-party inputs)",
+          "sha256": "720f7221fd672c6bbdba06f798f28241687acaff30c68059c8013d5e2b1f3b30"
+        }
+      ],
+      "outputSha256": "720f7221fd672c6bbdba06f798f28241687acaff30c68059c8013d5e2b1f3b30",
+      "width": 16,
+      "height": 16,
+      "selectionNote": "New independently designed preview only; original community candidates lack this item."
+    },
+    "trapped_chest": {
+      "source": "refi",
+      "license": "CC-BY-SA-4.0",
+      "sources": [
+        {
+          "path": "REFI_Textures-ab86c832875212f3aff151687a8ccf5d63e67166/textures/mcl_chests/mcl_chests_trapped.png",
+          "sha256": "5f9f9163c213bf54f9cd1851ecb2509c5d9d4cb668f679c75cac1e449eb4754c"
+        }
+      ],
+      "outputSha256": "ec8ec8435a264773699967d7f423cba77fe4d5c209ce22ae0779d15d82393d5d",
+      "width": 32,
+      "height": 32
+    }
+  }
+}
