@@ -9,8 +9,11 @@ import {
   decodePointerTrackForViz,
   type WidgetDebugSnapshot,
 } from '@craftcha/widget';
+import { PLAYGROUND_I18N, type PlaygroundDict, type PlaygroundLocale } from './i18n.js';
 
 const LOCAL_SECRET = 'playground_local_secret';
+const LOCALE_STORAGE_KEY = 'craftcha-playground-locale';
+
 const localService = new CraftchaService({
   secret: LOCAL_SECRET,
   mode: 'stateful',
@@ -18,6 +21,7 @@ const localService = new CraftchaService({
 });
 
 const widget = document.getElementById('widget') as CraftchaWidgetElement;
+const btnLangToggle = document.getElementById('btn-lang-toggle') as HTMLButtonElement;
 const ctrlMode = document.getElementById('ctrl-mode') as HTMLSelectElement;
 const endpointWrap = document.getElementById('endpoint-wrap') as HTMLElement;
 const ctrlEndpoint = document.getElementById('ctrl-endpoint') as HTMLInputElement;
@@ -47,6 +51,89 @@ const atlasPreview = document.getElementById('atlas-preview') as HTMLImageElemen
 const inspectorOutput = document.getElementById('inspector-output') as HTMLPreElement;
 
 let activeTab: 'actions' | 'challenge' = 'actions';
+let formResultPristine = true;
+
+type PackState =
+  | { kind: 'default' }
+  | { kind: 'auto'; count: number }
+  | { kind: 'custom'; name: string; count: number }
+  | { kind: 'error'; message: string };
+
+let packState: PackState = { kind: 'default' };
+
+function detectInitialLocale(): PlaygroundLocale {
+  try {
+    const saved = localStorage.getItem(LOCALE_STORAGE_KEY);
+    if (saved === 'zh' || saved === 'en') return saved;
+  } catch {
+    // ignore storage errors
+  }
+  const navLang = (navigator.language || 'zh').toLowerCase();
+  return navLang.startsWith('zh') ? 'zh' : 'en';
+}
+
+let currentLocale: PlaygroundLocale = detectInitialLocale();
+
+function t(): PlaygroundDict {
+  return PLAYGROUND_I18N[currentLocale];
+}
+
+function renderPackStatus(): void {
+  const dict = t();
+  switch (packState.kind) {
+    case 'default':
+      packStatus.textContent = dict.packStatusDefault;
+      break;
+    case 'auto':
+      packStatus.textContent = dict.packStatusAutoLoaded(packState.count);
+      break;
+    case 'custom':
+      packStatus.textContent = dict.packStatusCustomLoaded(packState.name, packState.count);
+      break;
+    case 'error':
+      packStatus.textContent = dict.packStatusFailed(packState.message);
+      break;
+  }
+}
+
+function applyLocale(locale: PlaygroundLocale, syncWidget = true): void {
+  currentLocale = locale;
+  const dict = t();
+
+  document.documentElement.lang = locale === 'zh' ? 'zh-CN' : 'en';
+  document.title = dict.pageTitle;
+  btnLangToggle.textContent = dict.langToggleLabel;
+  ctrlLocale.value = locale;
+
+  try {
+    localStorage.setItem(LOCALE_STORAGE_KEY, locale);
+  } catch {
+    // ignore storage errors
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
+    const key = el.dataset.i18n as keyof PlaygroundDict;
+    const val = dict[key];
+    if (typeof val === 'string') el.textContent = val;
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-i18n-html]').forEach((el) => {
+    const key = el.dataset.i18nHtml as keyof PlaygroundDict;
+    const val = dict[key];
+    if (typeof val === 'string') el.innerHTML = val;
+  });
+
+  if (formResultPristine) {
+    formResult.textContent = dict.formResultIdle;
+  }
+
+  renderPackStatus();
+
+  if (syncWidget) {
+    widget.setAttribute('locale', locale);
+  }
+  updateHud(widget.getDebugSnapshot());
+}
 
 // Wire Local Engine transport into <craftcha-widget>
 widget.setTransport({
@@ -65,7 +152,7 @@ function drawTrajectory(snap: WidgetDebugSnapshot): void {
   if (pts.length === 0) {
     ctx.fillStyle = '#64748b';
     ctx.font = '11px monospace';
-    ctx.fillText('Interact with workbench to capture track...', 12, h / 2);
+    ctx.fillText(t().vizCanvasPlaceholder, 12, h / 2);
     return;
   }
 
@@ -106,6 +193,7 @@ function drawTrajectory(snap: WidgetDebugSnapshot): void {
 }
 
 function updateHud(snap: WidgetDebugSnapshot): void {
+  const dict = t();
   mInput.textContent = snap.inputMode;
   mTrusted.textContent = snap.telemetry.trustedRatio.toFixed(2);
   mActions.textContent = String(snap.interaction?.actions.length ?? 0);
@@ -120,11 +208,16 @@ function updateHud(snap: WidgetDebugSnapshot): void {
   if (ver && 'debug' in ver && ver.debug?.risk) {
     const risk = ver.debug.risk;
     mScore.textContent = `${risk.riskScore}/100`;
-    riskBadge.textContent = risk.decision;
+    riskBadge.textContent =
+      risk.decision === 'pass'
+        ? dict.riskPass
+        : risk.decision === 'escalate'
+          ? dict.riskEscalate
+          : dict.riskReject;
     riskBadge.className = `pill ${risk.decision}`;
 
     if (risk.signals.length === 0) {
-      riskSignalsEl.innerHTML = '<li style="color:#4ade80;">No automation anomalies detected.</li>';
+      riskSignalsEl.innerHTML = `<li style="color:#4ade80;">${dict.riskSignalsClean}</li>`;
     } else {
       riskSignalsEl.innerHTML = risk.signals
         .map((s) => `<li><strong>${s.code}</strong> (+${s.score}): ${s.detail}</li>`)
@@ -132,9 +225,9 @@ function updateHud(snap: WidgetDebugSnapshot): void {
     }
   } else if (!ver) {
     mScore.textContent = '—';
-    riskBadge.textContent = 'Pending';
+    riskBadge.textContent = dict.riskPending;
     riskBadge.className = 'pill neutral';
-    riskSignalsEl.innerHTML = '<li class="muted">Signals will appear after verification.</li>';
+    riskSignalsEl.innerHTML = `<li class="muted">${dict.riskSignalsIdle}</li>`;
   }
 
   if (activeTab === 'actions') {
@@ -166,6 +259,16 @@ widget.addEventListener('craftcha:error', () => {
 
 widget.addEventListener('craftcha:escalated', () => {
   updateHud(widget.getDebugSnapshot());
+});
+
+// Topbar language switch & dropdown sync
+btnLangToggle.addEventListener('click', () => {
+  applyLocale(currentLocale === 'zh' ? 'en' : 'zh', true);
+});
+
+ctrlLocale.addEventListener('change', () => {
+  const next: PlaygroundLocale = ctrlLocale.value === 'en' ? 'en' : 'zh';
+  applyLocale(next, true);
 });
 
 // Controls
@@ -203,10 +306,6 @@ ctrlTheme.addEventListener('change', () => {
   widget.setAttribute('theme', ctrlTheme.value);
 });
 
-ctrlLocale.addEventListener('change', () => {
-  widget.setAttribute('locale', ctrlLocale.value);
-});
-
 // Tabs
 document.querySelectorAll<HTMLButtonElement>('.tab').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -220,12 +319,13 @@ document.querySelectorAll<HTMLButtonElement>('.tab').forEach((btn) => {
 // Form submit + /siteverify demo
 demoForm.addEventListener('submit', async (ev) => {
   ev.preventDefault();
+  formResultPristine = false;
   const fd = new FormData(demoForm);
   const username = String(fd.get('username') ?? '');
   const token = String(fd.get('craftcha-response') ?? '');
 
   if (!token) {
-    formResult.textContent = 'No `craftcha-response` token found yet. Complete the crafting challenge first!';
+    formResult.textContent = t().formNoToken;
     return;
   }
 
@@ -240,7 +340,7 @@ demoForm.addEventListener('submit', async (ev) => {
     formResult.textContent = JSON.stringify(
       {
         submittedForm: { username, 'craftcha-response': token },
-        note: 'In Remote mode, your backend should POST this token + secret to /v1/captcha/siteverify.',
+        note: t().formRemoteNote,
       },
       null,
       2
@@ -257,7 +357,7 @@ btnAutoSolve.addEventListener('click', async () => {
   const solved = solveChallenge(plan);
   if (!solved.solvable) return;
 
-  // Submit directly via localService with realistic demo human telemetry
+  formResultPristine = false;
   const res = await localService.verify({
     challengeId: snap.challenge.challengeId,
     inputMode: 'touch',
@@ -297,16 +397,18 @@ btnAutoSolve.addEventListener('click', async () => {
   }
 });
 
-// Custom Minecraft .zip Resource Pack Loader
+// Custom Minecraft .zip / .jar Resource Pack Loader
 async function handlePackFile(file: File): Promise<void> {
   try {
     const buf = new Uint8Array(await file.arrayBuffer());
     const loaded = loadMinecraftZipResourcePack(buf, file.name);
     localService.setResourcePack(loaded.provider);
-    packStatus.textContent = `Active: ${file.name} (${loaded.loadedTextures} textures indexed)`;
+    packState = { kind: 'custom', name: file.name, count: loaded.loadedTextures };
+    renderPackStatus();
     await widget.reload();
   } catch (err) {
-    packStatus.textContent = `Failed to load ZIP: ${err instanceof Error ? err.message : String(err)}`;
+    packState = { kind: 'error', message: err instanceof Error ? err.message : String(err) };
+    renderPackStatus();
   }
 }
 
@@ -332,6 +434,33 @@ packDropzone.addEventListener('drop', (ev) => {
 
 btnResetPack.addEventListener('click', async () => {
   localService.setResourcePack(new DefaultPackProvider());
-  packStatus.textContent = 'Active: Craftcha Default Procedural Pack (CC0-1.0)';
+  packState = { kind: 'default' };
+  renderPackStatus();
   await widget.reload();
 });
+
+// Auto-load local gitignored Minecraft pack (apps/playground/public/mc-pack.zip) if present
+async function tryAutoLoadLocalMcPack(): Promise<void> {
+  try {
+    const res = await fetch('./mc-pack.zip', { cache: 'no-store' });
+    if (!res.ok) return;
+    const contentType = res.headers.get('content-type') ?? '';
+    if (contentType.includes('text/html')) return;
+    const buf = new Uint8Array(await res.arrayBuffer());
+    // Verify ZIP magic bytes (PK\x03\x04) so SPA HTML fallbacks are ignored
+    if (buf.length < 4 || buf[0] !== 0x50 || buf[1] !== 0x4b || buf[2] !== 0x03 || buf[3] !== 0x04) {
+      return;
+    }
+    const loaded = loadMinecraftZipResourcePack(buf, 'Minecraft Vanilla (Local Cache)');
+    localService.setResourcePack(loaded.provider);
+    packState = { kind: 'auto', count: loaded.loadedTextures };
+    renderPackStatus();
+    await widget.reload();
+  } catch {
+    // Gracefully stay on CC0-1.0 Default Procedural Pack when mc-pack.zip is absent
+  }
+}
+
+// Initialize full-page i18n and sync widget locale on startup
+applyLocale(currentLocale, true);
+void tryAutoLoadLocalMcPack();

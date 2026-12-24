@@ -12,7 +12,7 @@ export function buildSpriteStyle(atlas: AtlasPayload, token: string, displaySize
   }
   return [
     `width:${displaySize}px`, `height:${displaySize}px`,
-    `background-image:url("${atlas.image}")`,
+    `background-image:url('${atlas.image}')`,
     `background-position:${-ox * scale}px ${-oy * scale}px`,
     `background-size:${maxX * scale}px ${maxY * scale}px`,
     `background-repeat:no-repeat`, `image-rendering:pixelated`,

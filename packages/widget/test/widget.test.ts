@@ -57,4 +57,33 @@ describe('@craftcha/widget — Interaction FSM & Telemetry', () => {
       { t: 260, x: 140, y: 185, evt: 2 },
     ]);
   });
+
+  it('supports 1:1 vanilla MC PC output-to-cursor pickup, double-click gather, and hotbar 1-9 swap', async () => {
+    const ctrl = new WorkbenchInteractionController(await makeMockCraftingTableChallenge());
+    // Hotbar key 1 while hovering grid:4 moves inv:0 (oak_log) into grid:4
+    await ctrl.handleHotbarSwap('grid:4', 0, 250);
+    expect(ctrl.snapshot().grid[4]).toEqual({ token: 't_aaaa', count: 1 });
+    expect(ctrl.snapshot().preview).toEqual({ token: 't_bbbb', count: 4 });
+
+    // Vanilla MC PC click output: crafts 4 planks directly onto cursor!
+    expect(await ctrl.handleCraftTake(500, false, true)).toBe(true);
+    expect(ctrl.getHeld()).toEqual({ from: 'inv:0', token: 't_bbbb', qty: 4 });
+    // Source slot is visually empty while held on cursor
+    expect(ctrl.getVisibleSlot('inv:0')).toBeNull();
+
+    // Drag-split directly from cursor across 2x2 grid
+    await ctrl.handleSplitDrag(['grid:0', 'grid:1', 'grid:3', 'grid:4'], 'even', 900);
+    expect(ctrl.getHeld()).toBeNull();
+
+    // Double-click gather pulls all 4 planks back onto cursor, then re-split to craft table
+    await ctrl.handleDoubleClickGather('grid:0', 1100);
+    expect(ctrl.getHeld()?.qty).toBe(4);
+    await ctrl.handleSplitDrag(['grid:0', 'grid:1', 'grid:3', 'grid:4'], 'even', 1400);
+    expect(await ctrl.handleCraftTake(1700, true, false)).toBe(true);
+    expect(ctrl.snapshot().targetCrafted).toBe(true);
+
+    const replay = replayActions([{ slot: 0, item: 'oak_log', count: 1 }], ctrl.snapshot().actions, 'crafting_table', 1);
+    expect(replay.valid).toBe(true);
+    expect(replay.targetCrafted).toBe(true);
+  });
 });
