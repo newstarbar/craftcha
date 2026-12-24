@@ -3,6 +3,7 @@ import {
   enumerateValidNormalizedGrids,
   generateChallengePlan,
   getItemMeta,
+  RECIPES_BY_OUTPUT,
   type ChallengeRequest,
   type ChallengeResponse,
   type Difficulty,
@@ -45,8 +46,9 @@ export class ChallengeGenerator {
     const difficulty: Difficulty = req.difficulty ?? 'medium';
     const hintMode: HintMode = req.hintMode ?? 'name';
     const locale = req.locale ?? 'zh';
+    const forcedTarget = req.targetItem && RECIPES_BY_OUTPUT.has(req.targetItem) ? req.targetItem : undefined;
 
-    const plan: GeneratedChallengePlan = generateChallengePlan(difficulty, rng);
+    const plan: GeneratedChallengePlan = generateChallengePlan(difficulty, rng, forcedTarget);
     const now = Date.now();
     const expiresAt = now + this.options.ttlMs;
     const challengeId = `chg_${randomHex(8, rng)}`;
@@ -91,6 +93,12 @@ export class ChallengeGenerator {
           })
         : undefined;
 
+    const itemLabels: Record<string, string> = {};
+    for (const [itemId, tok] of itemToToken.entries()) {
+      const m = getItemMeta(itemId);
+      itemLabels[tok] = locale === 'en' ? (m?.name ?? itemId) : (m?.zhName ?? itemId);
+    }
+
     const response: ChallengeResponse = {
       challengeId,
       expiresAt,
@@ -110,6 +118,7 @@ export class ChallengeGenerator {
       })),
       previewSalt,
       previewMap,
+      itemLabels,
     };
 
     const record: StoredChallenge = { challengeId, plan, difficulty, expiresAt, createdAt: now, escalationLevel };

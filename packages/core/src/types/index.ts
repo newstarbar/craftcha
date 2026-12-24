@@ -165,6 +165,8 @@ export interface ChallengeRequest {
   readonly difficulty?: Difficulty;
   readonly hintMode?: HintMode;
   readonly locale?: 'en' | 'zh';
+  /** Optional specific craftable item ID (useful for testing/demos) */
+  readonly targetItem?: ItemId;
 }
 
 export interface ChallengeResponse {
@@ -183,6 +185,8 @@ export interface ChallengeResponse {
   readonly inventory: readonly TokenStack[];
   readonly previewSalt: string;
   readonly previewMap: Readonly<Record<string, PreviewOutput>>;
+  /** Optional localized display names keyed by randomized session token (for hover tooltips) */
+  readonly itemLabels?: Readonly<Record<string, string>>;
 }
 
 export interface VerifyRequest {

@@ -1,4 +1,4 @@
-import { solveChallenge, type VerifyResponse } from '@craftcha/core';
+import { getItemMeta, RECIPES_BY_OUTPUT, solveChallenge, type VerifyResponse } from '@craftcha/core';
 import {
   DefaultPackProvider,
   loadMinecraftZipResourcePack,
@@ -29,6 +29,27 @@ const ctrlDifficulty = document.getElementById('ctrl-difficulty') as HTMLSelectE
 const ctrlHint = document.getElementById('ctrl-hint') as HTMLSelectElement;
 const ctrlTheme = document.getElementById('ctrl-theme') as HTMLSelectElement;
 const ctrlLocale = document.getElementById('ctrl-locale') as HTMLSelectElement;
+const ctrlTargetItem = document.getElementById('ctrl-target-item') as HTMLSelectElement;
+
+const CRAFTABLE_ITEM_IDS = Array.from(RECIPES_BY_OUTPUT.keys()).sort((a, b) => a.localeCompare(b));
+
+function populateTargetItemSelect(locale: PlaygroundLocale): void {
+  const selected = ctrlTargetItem.value;
+  ctrlTargetItem.innerHTML = '';
+  const randomOpt = document.createElement('option');
+  randomOpt.value = '';
+  randomOpt.textContent = PLAYGROUND_I18N[locale].optTargetRandom;
+  ctrlTargetItem.appendChild(randomOpt);
+  for (const id of CRAFTABLE_ITEM_IDS) {
+    const meta = getItemMeta(id);
+    const label = locale === 'zh' ? `${meta?.zhName ?? id} (${id})` : `${meta?.name ?? id} (${id})`;
+    const opt = document.createElement('option');
+    opt.value = id;
+    opt.textContent = label;
+    ctrlTargetItem.appendChild(opt);
+  }
+  ctrlTargetItem.value = selected;
+}
 
 const demoForm = document.getElementById('demo-form') as HTMLFormElement;
 const formResult = document.getElementById('form-result') as HTMLPreElement;
@@ -127,6 +148,7 @@ function applyLocale(locale: PlaygroundLocale, syncWidget = true): void {
     formResult.textContent = dict.formResultIdle;
   }
 
+  populateTargetItemSelect(locale);
   renderPackStatus();
 
   if (syncWidget) {
@@ -304,6 +326,12 @@ ctrlHint.addEventListener('change', () => {
 
 ctrlTheme.addEventListener('change', () => {
   widget.setAttribute('theme', ctrlTheme.value);
+});
+
+ctrlTargetItem.addEventListener('change', () => {
+  const val = ctrlTargetItem.value.trim();
+  if (val) widget.setAttribute('target-item', val);
+  else widget.removeAttribute('target-item');
 });
 
 // Tabs

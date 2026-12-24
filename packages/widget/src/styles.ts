@@ -321,4 +321,31 @@ export const WIDGET_STYLES = /* css */ `
   border-color: #6b3f07;
 }
 .cc-overlay-btn.warn:hover { background: #d98d24; }
+
+/* ─── 1:1 Vanilla Minecraft Item Tooltip ──────────────────────────────── */
+.cc-mc-tooltip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 10000;
+  pointer-events: none;
+  padding: 4px 7px;
+  background: rgba(16, 0, 16, 0.94);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-shadow: 2px 2px 0 #3f3f3f;
+  border: 2px solid transparent;
+  border-image: linear-gradient(180deg, rgba(80, 0, 255, 0.62) 0%, rgba(40, 0, 127, 0.62) 100%) 1;
+  box-shadow:
+    0 -2px 0 rgba(16, 0, 16, 0.94),
+    0 2px 0 rgba(16, 0, 16, 0.94),
+    -2px 0 0 rgba(16, 0, 16, 0.94),
+    2px 0 0 rgba(16, 0, 16, 0.94);
+  will-change: transform;
+}
+.cc-mc-tooltip.hidden { display: none; }
 `;

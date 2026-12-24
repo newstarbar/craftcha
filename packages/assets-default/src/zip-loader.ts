@@ -203,12 +203,19 @@ export function renderIsometricBlock(
 ): RgbaImage {
   const out = new Uint8Array(size * size * 4);
   const cx = size / 2;
-  const hw = size * 0.4;
-  const hh = size * 0.2;
-  const vh = size * 0.44;
-  const baseY = size / 2 + vh / 2 - hh;
 
-  const drawCuboid = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) => {
+  const drawCuboidWithProjection = (
+    x0: number,
+    x1: number,
+    y0: number,
+    y1: number,
+    z0: number,
+    z1: number,
+    hw: number,
+    hh: number,
+    vh: number,
+    baseY: number
+  ) => {
     for (let py = 0; py < size; py++) {
       for (let px = 0; px < size; px++) {
         const fx = px + 0.5;
@@ -250,31 +257,39 @@ export function renderIsometricBlock(
   };
 
   if (shape === 'fence') {
-    // Authentic 3D isometric Minecraft wooden fence: back-left post -> lower & upper rails -> front-right post
-    drawCuboid(0, 0.25, 0, 1, 0.375, 0.625);
-    drawCuboid(0.25, 0.75, 0.375, 0.5625, 0.4375, 0.5625);
-    drawCuboid(0.25, 0.75, 0.75, 0.9375, 0.4375, 0.5625);
-    drawCuboid(0.75, 1, 0, 1, 0.375, 0.625);
+    // Authentic 3D isometric Minecraft wooden fence, scaled to fill ~82% of icon tile
+    const hw = size * 0.64;
+    const hh = size * 0.3;
+    const vh = size * 0.5;
+    const baseY = size / 2 + (vh - 2 * hh) / 2;
+    drawCuboidWithProjection(0, 0.25, 0, 1, 0.375, 0.625, hw, hh, vh, baseY);
+    drawCuboidWithProjection(0.25, 0.75, 0.375, 0.5625, 0.4375, 0.5625, hw, hh, vh, baseY);
+    drawCuboidWithProjection(0.25, 0.75, 0.75, 0.9375, 0.4375, 0.5625, hw, hh, vh, baseY);
+    drawCuboidWithProjection(0.75, 1, 0, 1, 0.375, 0.625, hw, hh, vh, baseY);
     return { width: size, height: size, data: out };
   }
 
   if (shape === 'fence_gate') {
-    // Authentic 3D isometric Minecraft wooden fence gate
-    drawCuboid(0, 0.125, 0.3125, 1, 0.4375, 0.5625);
-    drawCuboid(0.125, 0.875, 0.375, 0.5625, 0.4375, 0.5625);
-    drawCuboid(0.375, 0.625, 0.5625, 0.75, 0.4375, 0.5625);
-    drawCuboid(0.125, 0.875, 0.75, 0.9375, 0.4375, 0.5625);
-    drawCuboid(0.875, 1, 0.3125, 1, 0.4375, 0.5625);
+    // Authentic 3D isometric Minecraft wooden fence gate, scaled to fill ~82% of icon tile
+    const hw = size * 0.72;
+    const hh = size * 0.32;
+    const vh = size * 0.62;
+    const baseY = size / 2 + (1.25 * vh - 2 * hh) / 2;
+    drawCuboidWithProjection(0, 0.125, 0.25, 1, 0.4375, 0.5625, hw, hh, vh, baseY);
+    drawCuboidWithProjection(0.125, 0.875, 0.375, 0.5625, 0.4375, 0.5625, hw, hh, vh, baseY);
+    drawCuboidWithProjection(0.375, 0.625, 0.5625, 0.75, 0.4375, 0.5625, hw, hh, vh, baseY);
+    drawCuboidWithProjection(0.125, 0.875, 0.75, 0.9375, 0.4375, 0.5625, hw, hh, vh, baseY);
+    drawCuboidWithProjection(0.875, 1, 0.25, 1, 0.4375, 0.5625, hw, hh, vh, baseY);
     return { width: size, height: size, data: out };
   }
 
   if (shape === 'slab') {
     drawIsoBox(out, size, topTex, leftTex, rightTex, {
       cx: size / 2,
-      cy: size * 0.61,
-      hw: size * 0.4,
-      hh: size * 0.2,
-      vh: size * 0.22,
+      cy: size * 0.62,
+      hw: size * 0.45,
+      hh: size * 0.225,
+      vh: size * 0.24,
       vSideMin: 0.5,
       vSideMax: 1,
     });
@@ -284,10 +299,10 @@ export function renderIsometricBlock(
   if (shape === 'plate') {
     drawIsoBox(out, size, topTex, leftTex, rightTex, {
       cx: size / 2,
-      cy: size * 0.68,
-      hw: size * 0.4,
-      hh: size * 0.2,
-      vh: size * 0.1,
+      cy: size * 0.69,
+      hw: size * 0.45,
+      hh: size * 0.225,
+      vh: size * 0.11,
       vSideMin: 0.85,
       vSideMax: 1,
     });
@@ -297,10 +312,10 @@ export function renderIsometricBlock(
   if (shape === 'button') {
     drawIsoBox(out, size, topTex, leftTex, rightTex, {
       cx: size / 2,
-      cy: size * 0.56,
-      hw: size * 0.24,
-      hh: size * 0.12,
-      vh: size * 0.14,
+      cy: size * 0.54,
+      hw: size * 0.19,
+      hh: size * 0.095,
+      vh: size * 0.1,
       vSideMin: 0.35,
       vSideMax: 0.7,
     });
@@ -311,9 +326,9 @@ export function renderIsometricBlock(
     drawIsoBox(out, size, topTex, leftTex, rightTex, {
       cx: size / 2,
       cy: size * 0.56,
-      hw: size * 0.4,
-      hh: size * 0.2,
-      vh: size * 0.33,
+      hw: size * 0.45,
+      hh: size * 0.225,
+      vh: size * 0.36,
       vSideMin: 0.25,
       vSideMax: 1,
     });
@@ -322,18 +337,22 @@ export function renderIsometricBlock(
 
   if (shape === 'stairs') {
     // 1:1 Minecraft L-shaped stair: full bottom slab + back-right upper step
-    drawCuboid(0, 1, 0, 0.5, 0, 1);
-    drawCuboid(0, 1, 0.5, 1, 0, 0.5);
+    const hw = size * 0.45;
+    const hh = size * 0.225;
+    const vh = size * 0.48;
+    const baseY = size / 2 + vh / 2 - hh;
+    drawCuboidWithProjection(0, 1, 0, 0.5, 0, 1, hw, hh, vh, baseY);
+    drawCuboidWithProjection(0, 1, 0.5, 1, 0, 0.5, hw, hh, vh, baseY);
     return { width: size, height: size, data: out };
   }
 
-  // Standard full Minecraft 3D isometric cube
+  // Standard full Minecraft 3D isometric cube (~90-93% tile fill)
   drawIsoBox(out, size, topTex, leftTex, rightTex, {
     cx: size / 2,
     cy: size / 2,
-    hw: size * 0.4,
-    hh: size * 0.2,
-    vh: size * 0.44,
+    hw: size * 0.45,
+    hh: size * 0.225,
+    vh: size * 0.48,
   });
   return { width: size, height: size, data: out };
 }
@@ -365,18 +384,20 @@ function avgLuma(img: RgbaImage): number {
   return n > 0 ? sum / n : 0;
 }
 
-function composeChestSide(lid: RgbaImage, base: RgbaImage): RgbaImage {
-  // Compose exact 14x14 square side texture from 14x5 lid + 14x9 base (keeping bottom rim)
+function composeChestSide(lid: RgbaImage, base: RgbaImage, scale: number): RgbaImage {
+  // Compose exact 14*scale square side texture from 5*scale lid + 9*scale base (keeping bottom rim)
   const w = lid.width;
-  const h = 14;
+  const lidRows = 5 * scale;
+  const baseRows = 9 * scale;
+  const h = lidRows + baseRows;
   const data = new Uint8Array(w * h * 4);
-  for (let y = 0; y < 5; y++) {
+  for (let y = 0; y < lidRows; y++) {
     const srcRow = Math.min(lid.height - 1, y);
     data.set(lid.data.subarray(srcRow * w * 4, (srcRow + 1) * w * 4), y * w * 4);
   }
-  for (let y = 0; y < 9; y++) {
-    const srcRow = y === 8 ? base.height - 1 : Math.min(base.height - 1, y);
-    data.set(base.data.subarray(srcRow * w * 4, (srcRow + 1) * w * 4), (y + 5) * w * 4);
+  for (let y = 0; y < baseRows; y++) {
+    const srcRow = y >= baseRows - scale ? Math.min(base.height - 1, base.height - scale + (y - (baseRows - scale))) : Math.min(base.height - 1, y);
+    data.set(base.data.subarray(srcRow * w * 4, (srcRow + 1) * w * 4), (y + lidRows) * w * 4);
   }
   return { width: w, height: h, data };
 }
@@ -394,16 +415,16 @@ function renderChestFromEntity(atlas: RgbaImage, size = 32): RgbaImage {
   const lidSide = cropRegion(atlas, s(28), s(14), s(14), s(5));
   const baseSide = cropRegion(atlas, s(28), s(33), s(14), s(10));
 
-  const frontTex = scale === 1 ? composeChestSide(lidFront, baseFront) : lidFront;
-  const sideTex = scale === 1 ? composeChestSide(lidSide, baseSide) : lidSide;
+  const frontTex = composeChestSide(lidFront, baseFront, scale);
+  const sideTex = composeChestSide(lidSide, baseSide, scale);
   const img = renderIsometricBlock(topTex, frontTex, sideTex, 'cube', size);
 
   // Overlay 3D metal latch on the front-left face
   const latch = cropRegion(atlas, s(1), s(1), s(2), s(4));
-  const latchW = Math.max(2, Math.round(size * 0.08));
-  const latchH = Math.max(4, Math.round(size * 0.15));
-  const startX = Math.round(size * 0.28);
-  const startY = Math.round(size * 0.43);
+  const latchW = Math.max(2, Math.round(size * 0.09));
+  const latchH = Math.max(4, Math.round(size * 0.16));
+  const startX = Math.round(size * 0.24);
+  const startY = Math.round(size * 0.45);
   for (let dy = 0; dy < latchH; dy++) {
     const sy = Math.min(latch.height - 1, Math.floor((dy / latchH) * latch.height));
     for (let dx = 0; dx < latchW; dx++) {
@@ -430,8 +451,8 @@ function renderShieldFromEntity(atlas: RgbaImage, size = 32): RgbaImage {
   const scale = Math.max(1, Math.floor(atlas.width / 64));
   const face = cropRegion(atlas, 1 * scale, 1 * scale, 12 * scale, 22 * scale);
   const out = new Uint8Array(size * size * 4);
-  const drawW = Math.round(size * 0.5); // 16px on 32x32
-  const drawH = Math.round(size * 0.875); // 28px on 32x32
+  const drawW = Math.round(size * 0.56); // 18px on 32x32
+  const drawH = Math.round(size * 0.9); // 29px on 32x32
   const offX = Math.floor((size - drawW) / 2);
   const offY = Math.floor((size - drawH) / 2);
 
@@ -473,6 +494,103 @@ function renderShieldFromEntity(atlas: RgbaImage, size = 32): RgbaImage {
   return { width: size, height: size, data: out };
 }
 
+function sampleRegionPixel(img: RgbaImage, u: number, v: number): readonly [number, number, number, number] {
+  const sx = Math.max(0, Math.min(img.width - 1, Math.floor(u * img.width)));
+  const sy = Math.max(0, Math.min(img.height - 1, Math.floor(v * img.height)));
+  const idx = (sy * img.width + sx) * 4;
+  return [img.data[idx]!, img.data[idx + 1]!, img.data[idx + 2]!, img.data[idx + 3]!];
+}
+
+function renderBedFromEntity(atlas: RgbaImage, size = 32): RgbaImage {
+  // entity/bed/red.png (64x64): 2-block-long 3D isometric Minecraft bed
+  const scale = Math.max(1, Math.floor(atlas.width / 64));
+  const s = (n: number) => n * scale;
+  const headTop = cropRegion(atlas, s(6), s(6), s(16), s(16));
+  const footTop = cropRegion(atlas, s(6), s(28), s(16), s(16));
+  const headSide = cropRegion(atlas, s(0), s(6), s(6), s(16));
+  const footSide = cropRegion(atlas, s(0), s(28), s(6), s(16));
+  const footEnd = cropRegion(atlas, s(22), s(22), s(16), s(6));
+  const legTex = cropRegion(atlas, s(50), s(3), s(3), s(3));
+
+  const out = new Uint8Array(size * size * 4);
+  const cx = size / 2;
+  const hwZ = size * 0.29;
+  const hwX = hwZ * 2;
+  const hhZ = hwZ / 2;
+  const hhX = hwX / 2;
+  const vhTotal = size * 0.3;
+  const baseY = size / 2 + vhTotal / 2;
+
+  const drawBedCuboid = (
+    x0: number,
+    x1: number,
+    y0: number,
+    y1: number,
+    z0: number,
+    z1: number,
+    isMattress: boolean
+  ) => {
+    const ySpan = Math.max(0.001, y1 - y0);
+    for (let py = 0; py < size; py++) {
+      for (let px = 0; px < size; px++) {
+        const fx = px + 0.5;
+        const fy = py + 0.5;
+        const dx = fx - cx;
+
+        // Top face (y = y1)
+        const dyTop = fy - (baseY - y1 * vhTotal);
+        const xTop = 0.5 + (2 * dyTop + dx) / (2 * hwX);
+        const zTop = 0.5 + (2 * dyTop - dx) / (2 * hwZ);
+        if (xTop >= x0 && xTop < x1 && zTop >= z0 && zTop < z1) {
+          const [r, g, b, a] = isMattress
+            ? xTop < 0.5
+              ? sampleRegionPixel(headTop, zTop, xTop * 2)
+              : sampleRegionPixel(footTop, zTop, (xTop - 0.5) * 2)
+            : sampleRegionPixel(legTex, 0.5, 0.5);
+          blendPixel(out, size, px, py, r, g, b, a, 1.0);
+          continue;
+        }
+
+        // Front-left long face (z = z1)
+        const xLeft = 0.5 + (dx + (z1 - 0.5) * hwZ) / hwX;
+        if (xLeft >= x0 && xLeft < x1) {
+          const yLeft = (baseY + (xLeft - 0.5) * hhX + (z1 - 0.5) * hhZ - fy) / vhTotal;
+          if (yLeft >= y0 && yLeft < y1) {
+            const yNorm = (yLeft - y0) / ySpan;
+            const [r, g, b, a] = isMattress
+              ? xLeft < 0.5
+                ? sampleRegionPixel(headSide, 1 - yNorm, xLeft * 2)
+                : sampleRegionPixel(footSide, 1 - yNorm, (xLeft - 0.5) * 2)
+              : sampleRegionPixel(legTex, (xLeft - x0) / Math.max(0.001, x1 - x0), 1 - yNorm);
+            blendPixel(out, size, px, py, r, g, b, a, 0.8);
+            continue;
+          }
+        }
+
+        // Front-right end face (x = x1)
+        const zRight = 0.5 + ((x1 - 0.5) * hwX - dx) / hwZ;
+        if (zRight >= z0 && zRight < z1) {
+          const yRight = (baseY + (x1 - 0.5) * hhX + (zRight - 0.5) * hhZ - fy) / vhTotal;
+          if (yRight >= y0 && yRight < y1) {
+            const yNorm = (yRight - y0) / ySpan;
+            const [r, g, b, a] = isMattress
+              ? sampleRegionPixel(footEnd, 1 - zRight, 1 - yNorm)
+              : sampleRegionPixel(legTex, (zRight - z0) / Math.max(0.001, z1 - z0), 1 - yNorm);
+            blendPixel(out, size, px, py, r, g, b, a, 0.62);
+          }
+        }
+      }
+    }
+  };
+
+  // Draw visible wooden legs first (painter's order), then full 2-block mattress on top
+  drawBedCuboid(0, 0.1, 0, 0.34, 0.8, 1, false);
+  drawBedCuboid(0.9, 1, 0, 0.34, 0, 0.2, false);
+  drawBedCuboid(0.9, 1, 0, 0.34, 0.8, 1, false);
+  drawBedCuboid(0, 1, 0.34, 1, 0, 1, true);
+  return { width: size, height: size, data: out };
+}
+
 export function loadMinecraftZipResourcePack(
   zipBytes: Uint8Array,
   packName = 'Custom Resource Pack',
@@ -480,7 +598,7 @@ export function loadMinecraftZipResourcePack(
 ): ZipPackLoadResult {
   const files = unzipSync(zipBytes, {
     filter: (file) =>
-      /(?:^|\/)assets\/minecraft\/textures\/(?:(?:item|block)\/[^/]+|entity\/(?:shield_base_nopattern|chest\/(?:normal|trapped)))\.png$/i.test(
+      /(?:^|\/)assets\/minecraft\/textures\/(?:(?:item|block)\/[^/]+|entity\/(?:shield_base_nopattern|chest\/(?:normal|trapped)|bed\/(?:red|white)))\.png$/i.test(
         file.name.replace(/\\/g, '/')
       ),
   });
@@ -538,6 +656,18 @@ export function loadMinecraftZipResourcePack(
         try {
           matchedItems.add(itemId);
           return renderShieldFromEntity(decodePng(rawBytes), 32);
+        } catch {
+          // Fall through to default icon
+        }
+      }
+    }
+
+    if (itemId === 'white_bed') {
+      const rawBytes = textureIndex.get('entity/bed/red') ?? textureIndex.get('entity/bed/white');
+      if (rawBytes) {
+        try {
+          matchedItems.add(itemId);
+          return renderBedFromEntity(decodePng(rawBytes), 32);
         } catch {
           // Fall through to default icon
         }

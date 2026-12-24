@@ -73,7 +73,7 @@ function detectInitialDeviceMode(): DeviceMode {
 }
 
 export class CraftchaWidgetElement extends BaseHTMLElement {
-  public static observedAttributes = ['endpoint', 'difficulty', 'hint-mode', 'locale', 'theme', 'mode'];
+  public static observedAttributes = ['endpoint', 'difficulty', 'hint-mode', 'locale', 'theme', 'mode', 'target-item'];
 
   private readonly shadow: ShadowRoot;
   private readonly telemetry = new TelemetryCollector();
@@ -99,6 +99,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
   private cursorX = -999;
   private cursorY = -999;
   private hoveredSlot: SlotRef | null = null;
+  private hoveredTarget: SlotRef | 'output' | 'target' | null = null;
 
   private isDraggingSplit = false;
   private dragButton: 0 | 2 = 0;
@@ -112,6 +113,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
     this.cursorX = ev.clientX;
     this.cursorY = ev.clientY;
     this.updateCursorPositionDom();
+    this.updateTooltipDom();
     if (this.deviceMode === 'desktop' && this.isDraggingSplit && this.controller) {
       this.sampleDragSlotAtPoint(ev.clientX, ev.clientY);
     }
@@ -261,7 +263,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
 
   public attributeChangedCallback(name: string, oldVal: string | null, newVal: string | null): void {
     if (oldVal === newVal) return;
-    if (name === 'difficulty' || name === 'hint-mode' || name === 'locale' || name === 'endpoint') {
+    if (name === 'difficulty' || name === 'hint-mode' || name === 'locale' || name === 'endpoint' || name === 'target-item') {
       if (this.isConnected && (this.localTransport || this.getAttribute('endpoint'))) void this.reload();
     } else this.render();
   }
@@ -302,7 +304,15 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
       const difficulty = (this.getAttribute('difficulty') as Difficulty | null) ?? 'medium';
       const hintMode = (this.getAttribute('hint-mode') as HintMode | null) ?? 'name';
       const locale = (this.getAttribute('locale') as 'en' | 'zh' | null) ?? 'zh';
-      this.applyChallenge(await transport.createChallenge({ difficulty, hintMode, locale }));
+      const targetItem = this.getAttribute('target-item')?.trim() || undefined;
+      this.applyChallenge(
+        await transport.createChallenge({
+          difficulty,
+          hintMode,
+          locale,
+          ...(targetItem ? { targetItem } : {}),
+        })
+      );
     } catch (err) {
       this.clearTimers();
       this.statusKind = 'error';
@@ -469,6 +479,53 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
     cursorEl.style.transform = `translate3d(${Math.round(this.cursorX - 18)}px, ${Math.round(this.cursorY - 18)}px, 0)`;
   }
 
+  private getHoveredTooltipLabel(): string | null {
+    if (this.deviceMode !== 'desktop' || this.isInteractionLocked() || !this.challenge || !this.controller) {
+      return null;
+    }
+    // 1:1 Vanilla Minecraft: hide slot tooltip while holding an item stack on cursor
+    if (this.controller.getHeld()) return null;
+    if (!this.hoveredTarget) return null;
+
+    let token: string | null = null;
+    if (this.hoveredTarget === 'target') {
+      if (this.challenge.hintMode === 'icon_only') return null;
+      token = this.challenge.target.token;
+    } else if (this.hoveredTarget === 'output') {
+      token = this.controller.snapshot().preview?.token ?? null;
+    } else {
+      token = this.controller.getVisibleSlot(this.hoveredTarget)?.token ?? null;
+    }
+    if (!token) return null;
+    return this.challenge.itemLabels?.[token] ?? (this.hoveredTarget === 'target' ? (this.challenge.target.hintLabel ?? null) : null);
+  }
+
+  private updateTooltipDom(): void {
+    const tipEl = this.shadow.querySelector<HTMLElement>('.cc-mc-tooltip');
+    if (!tipEl) return;
+    const label = this.getHoveredTooltipLabel();
+    if (!label || this.cursorX < 0 || this.cursorY < 0) {
+      tipEl.classList.add('hidden');
+      return;
+    }
+    if (tipEl.textContent !== label) tipEl.textContent = label;
+    tipEl.classList.remove('hidden');
+    const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    const vh = typeof window !== 'undefined' ? window.innerHeight : 720;
+    const rect = tipEl.getBoundingClientRect();
+    let tx = Math.round(this.cursorX + 12);
+    let ty = Math.round(this.cursorY - 12);
+    if (tx + rect.width + 6 > vw) {
+      tx = Math.max(6, Math.round(this.cursorX - rect.width - 12));
+    }
+    if (ty < 6) {
+      ty = 6;
+    } else if (ty + rect.height + 6 > vh) {
+      ty = Math.max(6, Math.round(vh - rect.height - 6));
+    }
+    tipEl.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+  }
+
   /**
    * Uses an inset circular hitbox (radius = 0.42 * slot size) during diagonal drags
    * so passing across a neighboring slot's corner doesn't accidentally fill it.
@@ -509,6 +566,12 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
       this.cursorX = ev.clientX;
       this.cursorY = ev.clientY;
       this.updateCursorPositionDom();
+      this.updateTooltipDom();
+    });
+    root.addEventListener('pointerleave', () => {
+      this.hoveredSlot = null;
+      this.hoveredTarget = null;
+      this.updateTooltipDom();
     });
     root.addEventListener(
       'pointerdown',
@@ -534,12 +597,20 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
     root.querySelectorAll<HTMLElement>('[data-slot]').forEach((el) => {
       const slotRef = el.dataset.slot as SlotRef;
 
-      el.addEventListener('pointerenter', () => {
+      el.addEventListener('pointerenter', (ev) => {
         this.hoveredSlot = slotRef;
+        this.hoveredTarget = slotRef;
+        this.cursorX = ev.clientX;
+        this.cursorY = ev.clientY;
+        this.updateTooltipDom();
       });
 
       el.addEventListener('pointerleave', () => {
         if (this.hoveredSlot === slotRef) this.hoveredSlot = null;
+        if (this.hoveredTarget === slotRef) {
+          this.hoveredTarget = null;
+          this.updateTooltipDom();
+        }
       });
 
       el.addEventListener('pointerdown', async (ev) => {
@@ -591,8 +662,36 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
       });
     });
 
+    const targetIconEl = root.querySelector<HTMLElement>('[data-target-icon]');
+    if (targetIconEl) {
+      targetIconEl.addEventListener('pointerenter', (ev) => {
+        this.hoveredTarget = 'target';
+        this.cursorX = ev.clientX;
+        this.cursorY = ev.clientY;
+        this.updateTooltipDom();
+      });
+      targetIconEl.addEventListener('pointerleave', () => {
+        if (this.hoveredTarget === 'target') {
+          this.hoveredTarget = null;
+          this.updateTooltipDom();
+        }
+      });
+    }
+
     const outEl = root.querySelector<HTMLElement>('[data-output]');
     if (outEl) {
+      outEl.addEventListener('pointerenter', (ev) => {
+        this.hoveredTarget = 'output';
+        this.cursorX = ev.clientX;
+        this.cursorY = ev.clientY;
+        this.updateTooltipDom();
+      });
+      outEl.addEventListener('pointerleave', () => {
+        if (this.hoveredTarget === 'output') {
+          this.hoveredTarget = null;
+          this.updateTooltipDom();
+        }
+      });
       outEl.addEventListener('pointerdown', async (ev) => {
         if (!this.controller || this.isInteractionLocked()) return;
         if (ev.pointerType !== 'touch' && ev.button !== 0) return;
@@ -773,7 +872,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
     const snap = this.controller?.snapshot() ?? null;
     const isEn = this.getAttribute('locale') === 'en';
     const isDesktop = this.deviceMode === 'desktop';
-    const targetIconStyle = chg ? buildSpriteStyle(chg.atlas, chg.target.token, 34) : '';
+    const targetIconStyle = chg ? buildSpriteStyle(chg.atlas, chg.target.token, 36) : '';
 
     const dragPreview =
       isDesktop && this.isDraggingSplit && this.dragSlots.length >= 2 && this.controller
@@ -783,18 +882,18 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
     const isSkeleton = !chg && this.statusKind === 'loading';
     const gridHtml = Array.from({ length: 9 }, (_, i) => {
       const ref = `grid:${i}` as SlotRef;
-      const { inner, extraClass } = this.renderSlotContent(ref, isDesktop ? 34 : 38, dragPreview);
+      const { inner, extraClass } = this.renderSlotContent(ref, isDesktop ? 38 : 42, dragPreview);
       return `<div class="cc-slot ${isSkeleton ? 'cc-skeleton' : ''} ${extraClass}" data-slot="${ref}">${inner}</div>`;
     }).join('');
 
     const invHtml = Array.from({ length: 9 }, (_, i) => {
       const ref = `inv:${i}` as SlotRef;
-      const { inner, extraClass } = this.renderSlotContent(ref, 34, dragPreview, i + 1);
+      const { inner, extraClass } = this.renderSlotContent(ref, 36, dragPreview, i + 1);
       return `<div class="cc-slot ${isSkeleton ? 'cc-skeleton' : ''} ${extraClass}" data-slot="${ref}">${inner}</div>`;
     }).join('');
 
     const preview = snap?.preview ?? null;
-    const outSprite = preview && chg ? `<div class="cc-sprite" style="${buildSpriteStyle(chg.atlas, preview.token, 40)}"></div>` : '';
+    const outSprite = preview && chg ? `<div class="cc-sprite" style="${buildSpriteStyle(chg.atlas, preview.token, 44)}"></div>` : '';
     const outCount = preview && preview.count > 1 ? `<span class="cc-count">${preview.count}</span>` : '';
     const diffLabel = chg?.difficulty ?? 'medium';
     const targetName = chg?.target.hintLabel ?? (isEn ? 'Mystery Item' : '神秘物品');
@@ -847,7 +946,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
       <div class="${rootClasses}">
         <div class="cc-header">
           <div class="cc-target-wrap">
-            <div class="cc-target-icon">${targetIconStyle ? `<div class="cc-sprite" style="${targetIconStyle}"></div>` : ''}</div>
+            <div class="cc-target-icon" data-target-icon="true">${targetIconStyle ? `<div class="cc-sprite" style="${targetIconStyle}"></div>` : ''}</div>
             <div class="cc-target-meta">
               <div class="cc-target-title">${isEn ? 'Craft' : '合成目标'}: ${targetName} ×${chg?.target.count ?? 1}</div>
               <div class="cc-badges">
@@ -865,7 +964,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
         <div class="cc-workbench">
           <div class="cc-grid-3x3">${gridHtml}</div>
           <div class="cc-arrow">➜</div>
-          <div class="cc-slot output-slot ${preview ? 'ready' : ''}" data-output="true" title="${isEn ? 'Click to craft (Shift+click craft all)' : '左键抓取产物 · Shift+左键全部合成'}">${outSprite}${outCount}</div>
+          <div class="cc-slot output-slot ${preview ? 'ready' : ''}" data-output="true">${outSprite}${outCount}</div>
         </div>
         <div class="cc-inv-label">
           <span>${isEn ? 'Inventory' : '物品栏'}</span>
@@ -883,9 +982,11 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
         ${overlayHtml}
       </div>
       ${cursorHtml}
+      <div class="cc-mc-tooltip hidden" role="tooltip"></div>
     `;
     const root = this.shadow.querySelector<HTMLElement>('.cc-root');
     if (root) this.bindEvents(root);
+    this.updateTooltipDom();
   }
 }
 

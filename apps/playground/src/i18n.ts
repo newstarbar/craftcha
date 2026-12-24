@@ -23,6 +23,8 @@ export interface PlaygroundDict {
   optThemeLight: string;
   optThemeDark: string;
   labelLocale: string;
+  labelTargetItem: string;
+  optTargetRandom: string;
 
   formHeading: string;
   labelUsername: string;
@@ -88,6 +90,8 @@ export const PLAYGROUND_I18N: Record<PlaygroundLocale, PlaygroundDict> = {
     optThemeLight: '经典浅色',
     optThemeDark: '黑曜石深色',
     labelLocale: '界面语言',
+    labelTargetItem: '指定目标物品（测试）',
+    optTargetRandom: '随机（按难度自动出题）',
 
     formHeading: '登录表单演示（自动注入隐藏字段）',
     labelUsername: '用户名',
@@ -152,6 +156,8 @@ export const PLAYGROUND_I18N: Record<PlaygroundLocale, PlaygroundDict> = {
     optThemeLight: 'Classic Light',
     optThemeDark: 'Obsidian Dark',
     labelLocale: 'Language',
+    labelTargetItem: 'Target Item (Test)',
+    optTargetRandom: 'Random (By Difficulty)',
 
     formHeading: 'Demo Login Form (Auto Hidden Input Injection)',
     labelUsername: 'Username',
