@@ -37,6 +37,7 @@ export interface SlidingWindowOptions {
 export class MemoryRateLimitInterceptor implements CraftchaInterceptor {
   private readonly windowMs: number;
   private readonly maxRequests: number;
+  private nextSweep = 0;
   private readonly buckets = new Map<string, number[]>();
 
   constructor(options: SlidingWindowOptions = {}) {
@@ -47,6 +48,11 @@ export class MemoryRateLimitInterceptor implements CraftchaInterceptor {
   private check(key: string): void {
     const now = Date.now();
     const cutoff = now - this.windowMs;
+    if (now >= this.nextSweep) {
+      for (const [k, v] of this.buckets) if ((v.at(-1) ?? 0) <= cutoff) this.buckets.delete(k);
+      this.nextSweep = now + Math.min(this.windowMs, 60000);
+    }
+    if (!this.buckets.has(key) && this.buckets.size >= 100000) throw new RateLimitError();
     const recent = (this.buckets.get(key) ?? []).filter((ts) => ts > cutoff);
     if (recent.length >= this.maxRequests) {
       this.buckets.set(key, recent);
@@ -58,6 +64,10 @@ export class MemoryRateLimitInterceptor implements CraftchaInterceptor {
 
   public beforeChallenge(_req: ChallengeRequest, ctx: RequestContext): void {
     this.check(`chg:${ctx.remoteIp ?? 'anonymous'}`);
+  }
+
+  public beforeSiteVerify(_req: SiteVerifyRequest, ctx: RequestContext): void {
+    this.check(`site:${ctx.remoteIp ?? 'anonymous'}`);
   }
 
   public beforeVerify(_req: VerifyRequest, ctx: RequestContext): void {

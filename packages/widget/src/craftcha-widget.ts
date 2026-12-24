@@ -61,6 +61,8 @@ export interface WidgetDebugSnapshot {
 const BaseHTMLElement: typeof HTMLElement =
   typeof HTMLElement !== 'undefined' ? HTMLElement : (class {} as unknown as typeof HTMLElement);
 
+const htmlText = (value: unknown): string => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
 function detectInitialDeviceMode(): DeviceMode {
   if (typeof window === 'undefined') return 'desktop';
   const hasCoarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
@@ -115,6 +117,8 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
     this.updateCursorPositionDom();
     this.updateTooltipDom();
     if (this.deviceMode === 'desktop' && this.isDraggingSplit && this.controller) {
+      const rect=this.getBoundingClientRect();
+      this.telemetry.recordPointer(1,ev.clientX-rect.left,ev.clientY-rect.top,ev.isTrusted,ev.pointerType);
       this.sampleDragSlotAtPoint(ev.clientX, ev.clientY);
     }
   };
@@ -127,6 +131,11 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
     this.isDraggingSplit = false;
     this.dragSlots = [];
 
+    const rect = this.getBoundingClientRect();
+    this.telemetry.recordPointer(2, ev.clientX - rect.left, ev.clientY - rect.top, ev.isTrusted, ev.pointerType);
+    const last = targets.at(-1);
+    const slotEl = last && this.shadow.querySelector<HTMLElement>(`[data-slot="${last}"]`);
+    if (last && slotEl) this.recordSlotRelativeHit(slotEl, ev, last, targets.length>1 ? targets : undefined);
     const elapsed = this.telemetry.getElapsedMs();
     if (targets.length >= 2) {
       await this.controller.handleSplitDrag(targets, btn === 2 ? 'single' : 'even', elapsed);
@@ -168,6 +177,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
       const activeTag = document.activeElement?.tagName?.toLowerCase();
       if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') return;
       ev.preventDefault();
+      this.telemetry.recordSlotHit(this.hoveredSlot, .5, .5, ev.isTrusted, Date.now(), 'keyboard');
       await this.controller.handleHotbarSwap(this.hoveredSlot, Number(ev.key) - 1, this.telemetry.getElapsedMs());
       this.render();
       this.emitStateChange();
@@ -552,14 +562,40 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
     if (changed) this.render();
   }
 
-  private recordSlotRelativeHit(el: Element, ev: PointerEvent | MouseEvent, slot: string): void {
+  private recordSlotRelativeHit(el: Element, ev: PointerEvent | MouseEvent, slot: string, visited?: readonly SlotRef[]): void {
     const rect = el.getBoundingClientRect();
     const rx = rect.width > 0 ? (ev.clientX - rect.left) / rect.width : 0.5;
     const ry = rect.height > 0 ? (ev.clientY - rect.top) / rect.height : 0.5;
-    this.telemetry.recordSlotHit(slot, rx, ry, ev.isTrusted);
+    this.telemetry.recordSlotHit(slot, rx, ry, ev.isTrusted,Date.now(),'pointer',visited);
   }
 
   private bindEvents(root: HTMLElement): void {
+    for (const el of root.querySelectorAll<HTMLElement>('[data-slot],[data-output]')) {
+      const slot = el.dataset.slot as SlotRef | undefined;
+      const label = slot ?? 'output';
+      const isEn = this.getAttribute('locale') === 'en';
+      el.tabIndex = this.isInteractionLocked() ? -1 : 0;
+      el.setAttribute('role','button');
+      const visible=slot ? this.controller?.getVisibleSlot(slot) : this.controller?.snapshot().preview;
+      const position=slot ? (slot.startsWith('inv:') ? (isEn?'Inventory ':'物品栏 ') : (isEn?'Grid ':'合成格 ')) + (Number(slot.split(':')[1])+1) : (isEn?'Craft output':'取出合成结果');
+      const contents=visible ? (this.challenge?.itemLabels?.[visible.token] ?? (isEn?'Item':'物品')) + ' × ' + visible.count : (isEn?'Empty':'空');
+      el.setAttribute('aria-label',position+' · '+contents);
+      const activate = async (ev: Event) => {
+        if (!this.controller || this.isInteractionLocked()) return;
+        ev.preventDefault();
+        this.telemetry.recordSlotHit(label,.5,.5,ev.isTrusted,Date.now(),'keyboard');
+        const time=this.telemetry.getElapsedMs();
+        if (slot) await this.controller.handleTouchTap(slot,time);
+        else if (await this.controller.handleCraftTake(time) && this.controller.isTargetCrafted()) {
+          await this.submitVerification(); return;
+        }
+        this.render(); this.emitStateChange();
+        this.shadow.querySelector<HTMLElement>(slot ? `[data-slot="${slot}"]` : '[data-output]')?.focus({preventScroll:true});
+      };
+      el.addEventListener('keydown', ev => { if ((ev.key==='Enter'||ev.key===' ') && !ev.repeat) void activate(ev); });
+      // Assistive technologies can activate the button without dispatching pointer events.
+      el.addEventListener('click', ev => { if (ev.detail===0) void activate(ev); });
+    }
     root.addEventListener('pointermove', (ev) => {
       const rect = this.getBoundingClientRect();
       this.telemetry.recordPointer(1, ev.clientX - rect.left, ev.clientY - rect.top, ev.isTrusted, ev.pointerType);
@@ -588,6 +624,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
       (ev) => {
         if (this.isInteractionLocked()) return;
         const rect = this.getBoundingClientRect();
+        if (this.isDraggingSplit) return; // window listener records the final drag position
         this.telemetry.recordPointer(2, ev.clientX - rect.left, ev.clientY - rect.top, ev.isTrusted, ev.pointerType);
       },
       { capture: true }
@@ -719,7 +756,10 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
     root.querySelector('[data-action="dismiss-escalate"]')?.addEventListener('click', () => {
       this.dismissEscalateOverlay();
     });
-    root.querySelector('[data-action="reset"]')?.addEventListener('click', () => void this.resetGrid());
+    root.querySelector<HTMLElement>('[data-action="reset"]')?.addEventListener('click', ev => {
+      this.telemetry.recordSlotHit('reset',.5,.5,ev.isTrusted,Date.now(),ev.detail===0 ? 'keyboard' : 'pointer');
+      void this.resetGrid();
+    });
     root.querySelector('[data-action="hint"]')?.addEventListener('click', () => {
       this.showHint = !this.showHint;
       this.render();
@@ -794,7 +834,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
               </div>
             </div>
             <div class="cc-overlay-title">${title}</div>
-            <div class="cc-overlay-sub">${this.statusText}</div>
+            <div class="cc-overlay-sub">${htmlText(this.statusText)}</div>
             <button type="button" class="cc-overlay-btn primary" data-action="reload">${isEn ? 'Try Again' : '重新验证'}</button>
           </div>
         </div>`;
@@ -855,7 +895,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
     const sprite = visible ? `<div class="cc-sprite" style="${buildSpriteStyle(chg.atlas, visible.token, spriteSize)}"></div>` : '';
     const count =
       visible && visible.count > 1
-        ? `<span class="cc-count ${isPreviewAdd ? 'preview-add' : ''}">${visible.count}</span>`
+        ? `<span class="cc-count ${isPreviewAdd ? 'preview-add' : ''}">${htmlText(visible.count)}</span>`
         : '';
     const numTag =
       isDesktop && hotbarNum !== undefined ? `<span class="cc-hotbar-num">${hotbarNum}</span>` : '';
@@ -894,8 +934,8 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
 
     const preview = snap?.preview ?? null;
     const outSprite = preview && chg ? `<div class="cc-sprite" style="${buildSpriteStyle(chg.atlas, preview.token, 44)}"></div>` : '';
-    const outCount = preview && preview.count > 1 ? `<span class="cc-count">${preview.count}</span>` : '';
-    const diffLabel = chg?.difficulty ?? 'medium';
+    const outCount = preview && preview.count > 1 ? `<span class="cc-count">${htmlText(preview.count)}</span>` : '';
+    const diffLabel = chg?.difficulty==='hard' || chg?.difficulty==='easy' ? chg.difficulty : 'medium';
     const targetName = chg?.target.hintLabel ?? (isEn ? 'Mystery Item' : '神秘物品');
 
     const controlsHelp = isDesktop
@@ -909,7 +949,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
     const hintHtml = this.showHint
       ? `<div class="cc-hint-strip">${
           chg?.target.recipeStepsHint?.length
-            ? `${isEn ? 'Chain' : '合成链'}: ${chg.target.recipeStepsHint.join(' → ')}<br/>${controlsHelp}`
+            ? `${isEn ? 'Chain' : '合成链'}: ${chg.target.recipeStepsHint.map(htmlText).join(' → ')}<br/>${controlsHelp}`
             : controlsHelp
         }</div>`
       : '';
@@ -924,7 +964,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
     const cursorHtml = showCursorStack
       ? `<div class="cc-cursor-stack" style="${cursorTransform}">
            <div class="cc-sprite" style="${buildSpriteStyle(chg.atlas, held.token, 34)}"></div>
-           ${cursorQty > 1 ? `<span class="cc-count">${cursorQty}</span>` : ''}
+           ${cursorQty > 1 ? `<span class="cc-count">${htmlText(cursorQty)}</span>` : ''}
          </div>`
       : `<div class="cc-cursor-stack hidden"></div>`;
 
@@ -948,7 +988,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
           <div class="cc-target-wrap">
             <div class="cc-target-icon" data-target-icon="true">${targetIconStyle ? `<div class="cc-sprite" style="${targetIconStyle}"></div>` : ''}</div>
             <div class="cc-target-meta">
-              <div class="cc-target-title">${isEn ? 'Craft' : '合成目标'}: ${targetName} ×${chg?.target.count ?? 1}</div>
+              <div class="cc-target-title">${isEn ? 'Craft' : '合成目标'}: ${htmlText(targetName)} ×${htmlText(chg?.target.count ?? 1)}</div>
               <div class="cc-badges">
                 <span class="cc-badge ${diffLabel}">${diffLabel}</span>
                 <span class="cc-device-pill">${deviceLabel}</span>
@@ -973,7 +1013,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
         <div class="cc-inventory">${invHtml}</div>
         ${hintHtml}
         <div class="cc-footer">
-          <div class="cc-status ${this.statusKind}">${this.statusText}</div>
+          <div class="cc-status ${this.statusKind}">${htmlText(this.statusText)}</div>
           <div style="display:flex;align-items:center;gap:8px;">
             ${snap?.targetCrafted && this.statusKind !== 'passed' ? `<button type="button" class="cc-verify-btn" data-action="verify">${isEn ? 'Verify' : '提交'}</button>` : ''}
             <span class="cc-brand">CRAFTCHA</span>

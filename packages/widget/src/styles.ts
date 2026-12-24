@@ -1,4 +1,5 @@
 export const WIDGET_STYLES = /* css */ `
+.cc-slot:focus-visible { outline: 3px solid var(--cc-text, #262626); outline-offset: 2px; }
 :host {
   display: inline-block;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;

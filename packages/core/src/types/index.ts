@@ -104,6 +104,10 @@ export type CraftAction =
     };
 
 export interface SlotHit {
+  /** Keyboard or assistive activation has no pointer sample. */
+  readonly source?: 'pointer' | 'keyboard';
+  /** Slots actually traversed during this completed drag gesture, in encounter order. */
+  readonly visited?: readonly SlotRef[];
   readonly slot: string;
   /** Normalized x within slot [0, 1] */
   readonly rx: number;

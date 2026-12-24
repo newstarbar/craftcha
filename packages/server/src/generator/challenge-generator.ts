@@ -14,6 +14,7 @@ import {
 } from '@craftcha/core';
 import type { ResourcePackProvider } from '@craftcha/assets-default';
 import { buildSpriteAtlas } from '../resource/atlas.js';
+import { platformCrypto, secureRandomSource } from '../cache/platform-crypto.js';
 import type { StoredChallenge } from '../cache/store.js';
 
 export interface GeneratedChallengeBundle {
@@ -42,7 +43,8 @@ export class ChallengeGenerator {
     pack: ResourcePackProvider,
     escalationLevel = 0
   ): Promise<GeneratedChallengeBundle> {
-    const rng = this.options.rng ?? Math.random;
+    const crypto = await platformCrypto();
+    const rng = this.options.rng ?? secureRandomSource(crypto);
     const difficulty: Difficulty = req.difficulty ?? 'medium';
     const hintMode: HintMode = req.hintMode ?? 'name';
     const locale = req.locale ?? 'zh';
@@ -51,7 +53,7 @@ export class ChallengeGenerator {
     const plan: GeneratedChallengePlan = generateChallengePlan(difficulty, rng, forcedTarget);
     const now = Date.now();
     const expiresAt = now + this.options.ttlMs;
-    const challengeId = `chg_${randomHex(8, rng)}`;
+    const challengeId = `chg_${Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('')}`;
     const previewSalt = `s_${randomHex(6, rng)}`;
 
     const itemToToken = new Map<ItemId, string>();

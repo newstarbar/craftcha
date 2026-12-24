@@ -1,4 +1,6 @@
 import { readFileSync, existsSync } from 'node:fs';
+import { securityConfig } from './security-config.js';
+import { getConnInfo } from '@hono/node-server/conninfo';
 import { serve } from '@hono/node-server';
 import {
   DefaultPackProvider,
@@ -14,11 +16,8 @@ import {
 import { fileURLToPath } from 'node:url';
 
 const PORT = Number(process.env.PORT ?? 8787);
-const HOST = process.env.HOST ?? '0.0.0.0';
-const SECRET = process.env.CRAFTCHA_SECRET ?? 'dev_secret_change_me_in_production';
-const MODE = process.env.CRAFTCHA_MODE === 'stateless' ? 'stateless' : 'stateful';
-const DEBUG = process.env.CRAFTCHA_DEBUG === 'true';
-const RATE_LIMIT_MAX = Number(process.env.CRAFTCHA_RATE_LIMIT_MAX ?? 60);
+const config=securityConfig(process.env);
+const {host:HOST,mode:MODE}=config;
 const DEFAULT_LOCAL_PACK_PATH = fileURLToPath(new URL('../../../.cache/mc-pack.zip', import.meta.url));
 const RESOURCE_PACK_PATH =
   process.env.CRAFTCHA_RESOURCE_PACK_PATH ?? (existsSync(DEFAULT_LOCAL_PACK_PATH) ? DEFAULT_LOCAL_PACK_PATH : undefined);
@@ -34,21 +33,24 @@ if (RESOURCE_PACK_PATH && existsSync(RESOURCE_PACK_PATH)) {
 }
 
 const service = new CraftchaService({
-  secret: SECRET,
+  secret: config.secret,
+  challengeKey: config.challengeKey,
+  allowClientTuning: !config.production,
   mode: MODE,
-  debug: DEBUG,
+  debug: config.debug,
   resourcePack,
   interceptors: [
     new MemoryRateLimitInterceptor({
       windowMs: 60_000,
-      maxRequests: RATE_LIMIT_MAX,
+      maxRequests: config.maxRequests,
     }),
   ],
 });
 
 const app = createCraftchaRoutes(service, {
-  enableCors: true,
-  corsOrigin: process.env.CRAFTCHA_CORS_ORIGIN ?? '*',
+  enableCors: config.corsOrigin.length>0,
+  corsOrigin: config.corsOrigin,
+  peerAddress: c => config.peer(getConnInfo(c).remote.address,c.req.header('x-forwarded-for')),
 });
 
 console.log(`[craftcha] Starting standalone server on http://${HOST}:${PORT} (mode=${MODE})`);

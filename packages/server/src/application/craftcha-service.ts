@@ -11,17 +11,21 @@ import type {
 import { DefaultPackProvider, type ResourcePackProvider } from '@craftcha/assets-default';
 import {
   MemoryCacheAdapter,
-  StatelessHmacCodec,
   type CacheAdapter,
   type StoredChallenge,
   type StoredPassToken,
 } from '../cache/store.js';
+import { ChallengeEnvelope, newPassToken } from '../cache/token.js';
+import { validChallenge, validVerify, validSiteVerify } from '../validator/schema.js';
 import { ChallengeGenerator } from '../generator/challenge-generator.js';
-import { RateLimitError, type CraftchaInterceptor, type RequestContext } from '../interceptor/pipeline.js';
+import { MemoryRateLimitInterceptor, RateLimitError, type CraftchaInterceptor, type RequestContext } from '../interceptor/pipeline.js';
 import { ChallengeValidator } from '../validator/challenge-validator.js';
 
 export interface CraftchaServiceConfig {
   readonly secret: string;
+  readonly allowClientTuning?: boolean;
+  readonly difficulty?: Difficulty;
+  readonly challengeKey?: string;
   readonly mode?: 'stateful' | 'stateless';
   readonly cache?: CacheAdapter;
   readonly resourcePack?: ResourcePackProvider;
@@ -39,26 +43,35 @@ function nextDifficulty(d: Difficulty): Difficulty {
 
 export class CraftchaService {
   private readonly secret: string;
+  private readonly allowClientTuning: boolean;
+  private readonly difficulty: Difficulty;
   private readonly mode: 'stateful' | 'stateless';
   private readonly cache: CacheAdapter;
   private resourcePack: ResourcePackProvider;
   private readonly interceptors: readonly CraftchaInterceptor[];
   private readonly generator: ChallengeGenerator;
   private readonly validator: ChallengeValidator;
-  private readonly hmac: StatelessHmacCodec;
+  private readonly envelope?: ChallengeEnvelope;
   private readonly passTokenTtlMs: number;
   private readonly debug: boolean;
   private readonly debugPlans = new Map<string, GeneratedChallengePlan>();
 
   constructor(config: CraftchaServiceConfig) {
+    if (!config.secret) throw new Error('Site secret is required.');
     this.secret = config.secret;
+    this.allowClientTuning = config.allowClientTuning ?? config.debug ?? false;
+    this.difficulty = config.difficulty ?? 'medium';
     this.mode = config.mode ?? 'stateful';
     this.cache = config.cache ?? new MemoryCacheAdapter();
     this.resourcePack = config.resourcePack ?? new DefaultPackProvider();
-    this.interceptors = config.interceptors ?? [];
+    this.interceptors = config.interceptors ?? [new MemoryRateLimitInterceptor()];
     this.passTokenTtlMs = config.passTokenTtlMs ?? 120_000;
     this.debug = config.debug ?? false;
-    this.hmac = new StatelessHmacCodec(config.secret);
+    if (this.mode === 'stateless') {
+      if (config.challengeKey === config.secret) throw new Error('Site and challenge keys must be independent.');
+      if (!this.cache.markSpentId) throw new Error('Stateless mode requires an atomic replay store.');
+      this.envelope = new ChallengeEnvelope(config.challengeKey);
+    }
     this.validator = new ChallengeValidator();
     this.generator = new ChallengeGenerator({
       ttlMs: config.challengeTtlMs ?? 180_000,
@@ -73,16 +86,26 @@ export class CraftchaService {
     return this.debug ? this.debugPlans.get(challengeId) : undefined;
   }
 
-  public async createChallenge(req: ChallengeRequest = {}, ctx: RequestContext = {}, escalationLevel = 0): Promise<ChallengeResponse> {
+  public async createChallenge(req: ChallengeRequest = {}, ctx: RequestContext = {}): Promise<ChallengeResponse> {
+    if (!validChallenge(req)) throw new TypeError('Invalid challenge request.');
+    const options = this.allowClientTuning ? req : { locale: req.locale, difficulty: this.difficulty };
+    return this.issue(options, ctx, 0);
+  }
+
+  private async issue(req: ChallengeRequest, ctx: RequestContext, escalationLevel: number): Promise<ChallengeResponse> {
     for (const ic of this.interceptors) await ic.beforeChallenge?.(req, ctx);
+    if (!validChallenge(req)) throw new TypeError('Invalid challenge request.');
     const bundle = await this.generator.generate(req, this.resourcePack, escalationLevel);
     let response = bundle.response;
     if (this.mode === 'stateless') {
-      response = { ...response, challengeToken: this.hmac.seal('chg_v1', bundle.record) };
+      response = { ...response, challengeToken: await this.envelope!.seal(bundle.record) };
     } else {
       await this.cache.saveChallenge(bundle.record);
     }
-    if (this.debug) this.debugPlans.set(bundle.record.challengeId, bundle.record.plan);
+    if (this.debug) {
+      if (this.debugPlans.size >= 64) this.debugPlans.delete(this.debugPlans.keys().next().value!);
+      this.debugPlans.set(bundle.record.challengeId, bundle.record.plan);
+    }
     for (const ic of this.interceptors) await ic.afterChallenge?.(response, ctx);
     return response;
   }
@@ -95,16 +118,15 @@ export class CraftchaService {
       throw err;
     }
 
+    if (!validVerify(req)) return { status: 'failed', errorCode: 'INVALID_SEQUENCE', message: 'Invalid verification request.' };
     let record: StoredChallenge | null = null;
     if (this.mode === 'stateless') {
       if (!req.challengeToken) return { status: 'failed', errorCode: 'INVALID_TOKEN', message: 'Missing stateless challengeToken.' };
-      const unsealed = this.hmac.unseal<StoredChallenge>('chg_v1', req.challengeToken);
+      const unsealed = await this.envelope!.open<StoredChallenge>(req.challengeToken);
       if (!unsealed || unsealed.challengeId !== req.challengeId) return { status: 'failed', errorCode: 'INVALID_TOKEN', message: 'Invalid or tampered challengeToken.' };
       if (unsealed.expiresAt <= Date.now()) return { status: 'failed', errorCode: 'EXPIRED', message: 'Challenge has expired.' };
-      if (this.cache.markSpentId) {
-        const fresh = await this.cache.markSpentId(`chg:${unsealed.challengeId}`, unsealed.expiresAt);
-        if (!fresh) return { status: 'failed', errorCode: 'ALREADY_USED', message: 'Challenge has already been used.' };
-      }
+      const fresh = await this.cache.markSpentId!(`chg:${unsealed.challengeId}`, unsealed.expiresAt);
+      if (fresh !== true) return { status: 'failed', errorCode: 'ALREADY_USED', message: 'Challenge has already been used.' };
       record = unsealed;
     } else {
       record = await this.cache.consumeChallenge(req.challengeId);
@@ -122,7 +144,7 @@ export class CraftchaService {
         ...(this.debug && outcome.risk ? { debug: { risk: outcome.risk } } : {}),
       };
     } else if (outcome.kind === 'escalate') {
-      const nextChallenge = await this.createChallenge({ difficulty: nextDifficulty(record.difficulty) }, ctx, record.escalationLevel + 1);
+      const nextChallenge = await this.issue({ difficulty: nextDifficulty(record.difficulty) }, ctx, record.escalationLevel + 1);
       response = {
         status: 'escalate',
         reason: 'risk_elevated',
@@ -132,7 +154,7 @@ export class CraftchaService {
     } else {
       const expiresAt = Date.now() + this.passTokenTtlMs;
       const challengeTs = new Date(record.createdAt).toISOString();
-      const passToken = this.hmac.seal('mcc_v1', { cid: record.challengeId, ts: challengeTs, rs: outcome.risk.riskScore, exp: expiresAt });
+      const passToken = await newPassToken();
       const storedPass: StoredPassToken = { token: passToken, challengeId: record.challengeId, challengeTs, riskScore: outcome.risk.riskScore, expiresAt };
       await this.cache.savePassToken(storedPass);
       response = {
@@ -150,14 +172,13 @@ export class CraftchaService {
   public async siteverify(req: SiteVerifyRequest, ctx: RequestContext = {}): Promise<SiteVerifyResponse> {
     for (const ic of this.interceptors) await ic.beforeSiteVerify?.(req, ctx);
     let response: SiteVerifyResponse;
+    if (!validSiteVerify(req)) return { success: false, errorCodes: ['invalid-request'] };
     if (!req.secret || req.secret !== this.secret) {
       response = { success: false, errorCodes: ['invalid-input-secret'] };
     } else if (!req.token) {
       response = { success: false, errorCodes: ['missing-input-response'] };
     } else {
-      const parsed = this.hmac.unseal<{ cid: string; ts: string; rs: number; exp: number }>('mcc_v1', req.token);
-      if (!parsed) response = { success: false, errorCodes: ['invalid-input-response'] };
-      else if (parsed.exp <= Date.now()) response = { success: false, errorCodes: ['timeout-or-duplicate'] };
+      if (!/^mcc_v2\.[A-Za-z0-9_-]{43}$/.test(req.token)) response = { success: false, errorCodes: ['invalid-input-response'] };
       else {
         const stored = await this.cache.consumePassToken(req.token);
         response = stored

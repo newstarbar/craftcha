@@ -1,5 +1,4 @@
-import { sha256Sync, type Difficulty, type GeneratedChallengePlan } from '@craftcha/core';
-import { base64ToUint8, uint8ToBase64 } from '@craftcha/assets-default';
+import type { Difficulty, GeneratedChallengePlan } from '@craftcha/core';
 
 export interface StoredChallenge {
   readonly challengeId: string;
@@ -74,32 +73,37 @@ export class MemoryCacheAdapter implements CacheAdapter {
 export interface MinimalRedisClient {
   set(key: string, value: string, options?: { px?: number; nx?: boolean }): Promise<string | null>;
   getdel?(key: string): Promise<string | null>;
-  get(key: string): Promise<string | null>;
-  del(key: string): Promise<number>;
+  /** Adapter for Redis 6.2+ GETDEL (or an atomic Lua implementation supplied by the host). */
+  get?(key: string): Promise<string | null>;
+  del?(key: string): Promise<number>;
 }
 
 export class RedisCacheAdapter implements CacheAdapter {
-  constructor(private readonly client: MinimalRedisClient, private readonly prefix = 'craftcha:') {}
+  constructor(private readonly client: MinimalRedisClient, private readonly prefix = 'craftcha:') {
+    if (typeof client.getdel !== 'function') throw new Error('Redis adapter requires atomic GETDEL.');
+  }
 
   public async saveChallenge(record: StoredChallenge): Promise<void> {
-    await this.client.set(`${this.prefix}chg:${record.challengeId}`, JSON.stringify(record), { px: Math.max(1000, record.expiresAt - Date.now()) });
+    const saved = await this.client.set(`${this.prefix}chg:${record.challengeId}`, JSON.stringify(record), { px: Math.max(1000, record.expiresAt - Date.now()) });
+    if (saved !== 'OK') throw new Error('Replay store unavailable.');
   }
 
   public async consumeChallenge(challengeId: string): Promise<StoredChallenge | null> {
     const key = `${this.prefix}chg:${challengeId}`;
-    const raw = this.client.getdel ? await this.client.getdel(key) : await (async () => { const v = await this.client.get(key); if (v) await this.client.del(key); return v; })();
+    const raw = await this.client.getdel!(key);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as StoredChallenge;
     return parsed.expiresAt > Date.now() ? parsed : null;
   }
 
   public async savePassToken(record: StoredPassToken): Promise<void> {
-    await this.client.set(`${this.prefix}pass:${record.token}`, JSON.stringify(record), { px: Math.max(1000, record.expiresAt - Date.now()) });
+    const saved = await this.client.set(`${this.prefix}pass:${record.token}`, JSON.stringify(record), { px: Math.max(1000, record.expiresAt - Date.now()) });
+    if (saved !== 'OK') throw new Error('Replay store unavailable.');
   }
 
   public async consumePassToken(token: string): Promise<StoredPassToken | null> {
     const key = `${this.prefix}pass:${token}`;
-    const raw = this.client.getdel ? await this.client.getdel(key) : await (async () => { const v = await this.client.get(key); if (v) await this.client.del(key); return v; })();
+    const raw = await this.client.getdel!(key);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as StoredPassToken;
     return parsed.expiresAt > Date.now() ? parsed : null;
@@ -107,44 +111,6 @@ export class RedisCacheAdapter implements CacheAdapter {
 
   public async markSpentId(id: string, expiresAt: number): Promise<boolean> {
     const res = await this.client.set(`${this.prefix}spent:${id}`, '1', { px: Math.max(1000, expiresAt - Date.now()), nx: true });
-    return res !== null;
-  }
-}
-
-export function signHmac(payload: string, secret: string): string {
-  const inner = sha256Sync(`${secret}:inner:${payload}`);
-  return sha256Sync(`${secret}:outer:${inner}`).slice(0, 32);
-}
-
-function constantTimeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
-
-function toBase64Url(str: string): string {
-  return uint8ToBase64(new TextEncoder().encode(str)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
-}
-
-function fromBase64Url(b64url: string): string {
-  const b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
-  const pad = b64.length % 4 === 0 ? '' : '='.repeat(4 - (b64.length % 4));
-  return new TextDecoder().decode(base64ToUint8(b64 + pad));
-}
-
-export class StatelessHmacCodec {
-  constructor(private readonly secret: string) {}
-  public seal<T extends object>(prefix: string, payload: T): string {
-    const body = toBase64Url(JSON.stringify(payload));
-    const sig = signHmac(`${prefix}.${body}`, this.secret);
-    return `${prefix}.${body}.${sig}`;
-  }
-  public unseal<T>(prefix: string, token: string): T | null {
-    const parts = token.split('.');
-    if (parts.length !== 3 || parts[0] !== prefix) return null;
-    const expected = signHmac(`${prefix}.${parts[1]!}`, this.secret);
-    if (!constantTimeEqual(parts[2]!, expected)) return null;
-    try { return JSON.parse(fromBase64Url(parts[1]!)) as T; } catch { return null; }
+    return res === 'OK';
   }
 }

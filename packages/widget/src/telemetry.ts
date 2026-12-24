@@ -1,4 +1,4 @@
-import type { InputMode, PointerDelta, SlotHit, TelemetryPayload } from '@craftcha/core';
+import type { InputMode, PointerDelta, SlotHit, SlotRef, TelemetryPayload } from '@craftcha/core';
 
 export interface DecodedPoint {
   readonly t: number;
@@ -21,10 +21,11 @@ export class TelemetryCollector {
   private lastTrackY = 0;
   private lastMoveRecordMs = 0;
 
-  private readonly maxTrackPoints = 600;
+  private readonly maxTrackPoints = 4096;
   private readonly moveThrottleMs = 16;
 
   public reset(now = Date.now()): void {
+    this.inputMode = 'mouse';
     this.renderedAt = now;
     this.firstInteractMs = null;
     this.totalEvents = 0;
@@ -41,8 +42,8 @@ export class TelemetryCollector {
   public getElapsedMs(now = Date.now()): number { return Math.max(0, Math.round(now - this.renderedAt)); }
 
   public recordPointer(evtType: 0 | 1 | 2, x: number, y: number, isTrusted: boolean, pointerType?: string, now = Date.now()): void {
-    if (pointerType === 'touch') this.inputMode = 'touch';
-    else if (pointerType === 'mouse' || pointerType === 'pen') this.inputMode = 'mouse';
+    if (evtType === 0 && pointerType === 'touch') this.inputMode = 'touch';
+    else if (evtType === 0 && (pointerType === 'mouse' || pointerType === 'pen')) this.inputMode = 'mouse';
 
     const elapsed = this.getElapsedMs(now);
     if (evtType === 0 || evtType === 2) {
@@ -55,7 +56,19 @@ export class TelemetryCollector {
       if (now - this.lastMoveRecordMs < this.moveThrottleMs) return;
       this.lastMoveRecordMs = now;
     }
-    if (this.pointerTrack.length >= this.maxTrackPoints) return;
+    if (this.pointerTrack.length >= this.maxTrackPoints - 1) {
+      // Thin move samples in batches without dropping button events or changing later absolute positions.
+      const compact: PointerDelta[] = [];
+      let dt=0, dx=0, dy=0, skip=false;
+      for (let i=0;i<this.pointerTrack.length;i++) {
+        const [d,u,v,k]=this.pointerTrack[i]!;
+        dt+=d; dx+=u; dy+=v;
+        if (k===1 && i>0 && i<this.pointerTrack.length-1 && (skip=!skip)) continue;
+        compact.push([dt,dx,dy,k]); dt=dx=dy=0;
+      }
+      this.pointerTrack=compact;
+      if (compact.length >= this.maxTrackPoints) return;
+    }
 
     const rx = Math.round(x), ry = Math.round(y);
     if (this.pointerTrack.length === 0) {
@@ -66,13 +79,14 @@ export class TelemetryCollector {
     this.lastTrackT = elapsed; this.lastTrackX = rx; this.lastTrackY = ry;
   }
 
-  public recordSlotHit(slot: string, rx: number, ry: number, isTrusted: boolean, now = Date.now()): void {
+  public recordSlotHit(slot: string, rx: number, ry: number, isTrusted: boolean, now = Date.now(), source: 'keyboard' | 'pointer' = 'pointer', visited?: readonly SlotRef[]): void {
+    if (source === 'keyboard') this.inputMode = 'keyboard';
     const elapsed = this.getElapsedMs(now);
     if (this.firstInteractMs === null) this.firstInteractMs = elapsed;
     this.totalEvents++;
     if (isTrusted) this.trustedEvents++;
     this.slotHits.push({
-      slot,
+      slot, source, ...(visited ? {visited:[...visited]} : {}),
       rx: Math.max(0, Math.min(1, Number(rx.toFixed(3)))),
       ry: Math.max(0, Math.min(1, Number(ry.toFixed(3)))),
       t: elapsed,
