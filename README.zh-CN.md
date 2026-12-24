@@ -108,9 +108,9 @@ docker compose up --build -d
 
 ```bash
 pnpm install
+pnpm build
 pnpm typecheck
 pnpm test
-pnpm build
 
 # 启动独立验证后端 (http://localhost:8787)
 pnpm dev:server

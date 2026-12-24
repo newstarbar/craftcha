@@ -11,13 +11,17 @@ import {
   createCraftchaRoutes,
 } from '@craftcha/server';
 
+import { fileURLToPath } from 'node:url';
+
 const PORT = Number(process.env.PORT ?? 8787);
 const HOST = process.env.HOST ?? '0.0.0.0';
 const SECRET = process.env.CRAFTCHA_SECRET ?? 'dev_secret_change_me_in_production';
 const MODE = process.env.CRAFTCHA_MODE === 'stateless' ? 'stateless' : 'stateful';
 const DEBUG = process.env.CRAFTCHA_DEBUG === 'true';
 const RATE_LIMIT_MAX = Number(process.env.CRAFTCHA_RATE_LIMIT_MAX ?? 60);
-const RESOURCE_PACK_PATH = process.env.CRAFTCHA_RESOURCE_PACK_PATH;
+const DEFAULT_LOCAL_PACK_PATH = fileURLToPath(new URL('../../../.cache/mc-pack.zip', import.meta.url));
+const RESOURCE_PACK_PATH =
+  process.env.CRAFTCHA_RESOURCE_PACK_PATH ?? (existsSync(DEFAULT_LOCAL_PACK_PATH) ? DEFAULT_LOCAL_PACK_PATH : undefined);
 
 let resourcePack: ResourcePackProvider = new DefaultPackProvider();
 if (RESOURCE_PACK_PATH && existsSync(RESOURCE_PACK_PATH)) {

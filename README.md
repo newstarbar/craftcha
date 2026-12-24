@@ -151,9 +151,9 @@ Craftcha computes a `0–100` `riskScore` split by `inputMode` (`mouse` / `touch
 
 ```bash
 pnpm install
+pnpm build
 pnpm typecheck
 pnpm test
-pnpm build
 
 # Run standalone server (http://localhost:8787)
 pnpm dev:server

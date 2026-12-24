@@ -12,9 +12,11 @@
     "generate:assets": "pnpm --filter @craftcha/assets-default generate",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "build": "pnpm --filter @craftcha/core build && pnpm --filter @craftcha/assets-default build && pnpm --filter @craftcha/server build && pnpm --filter @craftcha/widget build && pnpm --filter @craftcha/server-standalone build && pnpm --filter @craftcha/playground build",
-    "dev:server": "pnpm --filter @craftcha/server-standalone dev",
-    "dev:playground": "pnpm --filter @craftcha/playground dev"
+    "fetch:mc-assets": "node scripts/fetch-mc-assets.mjs",
+    "build:packages": "pnpm --filter @craftcha/core build && pnpm --filter @craftcha/assets-default build && pnpm --filter @craftcha/server build && pnpm --filter @craftcha/widget build",
+    "build": "pnpm build:packages && pnpm --filter @craftcha/server-standalone build && pnpm --filter @craftcha/playground build",
+    "dev:server": "node scripts/fetch-mc-assets.mjs --optional && pnpm build:packages && pnpm --filter @craftcha/server-standalone dev",
+    "dev:playground": "node scripts/fetch-mc-assets.mjs --optional && pnpm build:packages && pnpm --filter @craftcha/playground dev"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

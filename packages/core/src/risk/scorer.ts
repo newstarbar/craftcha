@@ -78,6 +78,57 @@ function evaluateMouseTrajectory(track: readonly PointerDelta[]): RiskSignal[] {
     return signals;
   }
 
+  // 1. Detect teleport-style bot clicks (very few pointermove samples per click)
+  let moveCount = 0;
+  let downCount = 0;
+  let teleportJumps = 0;
+  const clickDwells: number[] = [];
+  let lastDown: AbsolutePoint | null = null;
+
+  for (let i = 0; i < pts.length; i++) {
+    const cur = pts[i]!;
+    if (cur.evt === 1) moveCount++;
+    else if (cur.evt === 0) {
+      downCount++;
+      lastDown = cur;
+    } else if (cur.evt === 2 && lastDown) {
+      const dwell = cur.t - lastDown.t;
+      const dist = Math.hypot(cur.x - lastDown.x, cur.y - lastDown.y);
+      if (dist < 10 && dwell >= 0 && dwell < 1000) clickDwells.push(dwell);
+      lastDown = null;
+    }
+    if (i > 0) {
+      const prev = pts[i - 1]!;
+      const stepDist = Math.hypot(cur.x - prev.x, cur.y - prev.y);
+      if (stepDist > 45 && cur.t - prev.t < 200) teleportJumps++;
+    }
+  }
+
+  if (downCount >= 4) {
+    const movesPerClick = moveCount / downCount;
+    if (movesPerClick < 3.0) {
+      signals.push({
+        code: 'MOUSE_TELEPORT_JUMPS',
+        score: 34,
+        detail: `Cursor teleported between clicks with minimal movement (${movesPerClick.toFixed(2)} moves/click, ${teleportJumps} large jumps)`,
+      });
+    }
+  }
+
+  if (clickDwells.length >= 4) {
+    const sorted = [...clickDwells].sort((a, b) => a - b);
+    const medianDwell = sorted[Math.floor(sorted.length / 2)]!;
+    const ultraShortRatio = clickDwells.filter((d) => d < 25).length / clickDwells.length;
+    if (medianDwell < 24 && ultraShortRatio >= 0.7) {
+      signals.push({
+        code: 'CLICK_DURATION_ROBOTIC',
+        score: 22,
+        detail: `Click press-release dwell time is inhumanly short (median=${medianDwell}ms, <25ms ratio=${ultraShortRatio.toFixed(2)})`,
+      });
+    }
+  }
+
+  // 2. Segment continuous mouse strokes for curvature & Fitts's law velocity checks
   const segments: AbsolutePoint[][] = [];
   let current: AbsolutePoint[] = [pts[0]!];
   for (let i = 1; i < pts.length; i++) {
@@ -121,7 +172,11 @@ function evaluateMouseTrajectory(track: readonly PointerDelta[]): RiskSignal[] {
   return signals;
 }
 
-function evaluateTimingCadence(firstInteractMs: number, actions: readonly CraftAction[]): RiskSignal[] {
+function evaluateTimingCadence(
+  firstInteractMs: number,
+  actions: readonly CraftAction[],
+  slotHits: readonly SlotHit[]
+): RiskSignal[] {
   const signals: RiskSignal[] = [];
   if (firstInteractMs < 150) {
     signals.push({ code: 'FIRST_INTERACT_TOO_FAST', score: 26, detail: `First interaction occurred in ${firstInteractMs}ms (< 150ms cognitive threshold)` });
@@ -133,6 +188,26 @@ function evaluateTimingCadence(firstInteractMs: number, actions: readonly CraftA
     const cv = avg > 0 ? stddev(intervals) / avg : 0;
     if (cv < 0.08) {
       signals.push({ code: 'MECHANICAL_ACTION_CADENCE', score: 24, detail: `Action timing intervals are mechanically uniform (CV=${cv.toFixed(4)})` });
+    }
+  }
+
+  // Detect burst mechanical click cadence inside LLM tool-call batches (e.g. 99ms, 101ms, 101ms, 99ms)
+  if (slotHits.length >= 5) {
+    const burstIntervals: number[] = [];
+    for (let i = 1; i < slotHits.length; i++) {
+      const dt = slotHits[i]!.t - slotHits[i - 1]!.t;
+      if (dt > 0 && dt < 500) burstIntervals.push(dt);
+    }
+    if (burstIntervals.length >= 4) {
+      const avg = mean(burstIntervals);
+      const cv = avg > 0 ? stddev(burstIntervals) / avg : 0;
+      if (cv < 0.085) {
+        signals.push({
+          code: 'BURST_MECHANICAL_CADENCE',
+          score: 22,
+          detail: `Rapid click burst has mechanical fixed interval (n=${burstIntervals.length}, mean=${avg.toFixed(1)}ms, CV=${cv.toFixed(4)})`,
+        });
+      }
     }
   }
   return signals;
@@ -153,7 +228,7 @@ export function evaluateRisk(input: RiskEvaluationInput): RiskReport {
     if (slotSignal) signals.push(slotSignal);
   }
   if (inputMode === 'mouse') signals.push(...evaluateMouseTrajectory(telemetry.pointerTrack));
-  signals.push(...evaluateTimingCadence(telemetry.firstInteractMs, actions));
+  signals.push(...evaluateTimingCadence(telemetry.firstInteractMs, actions, telemetry.slotHits));
 
   const riskScore = Math.max(0, Math.min(100, Math.round(signals.reduce((acc, s) => acc + s.score, 0))));
   const decision: RiskDecision = riskScore <= 35 ? 'pass' : riskScore <= 69 ? 'escalate' : 'reject';

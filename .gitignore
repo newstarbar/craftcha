@@ -20,3 +20,7 @@ Thumbs.db
 # Coverage & Test
 coverage/
 .vitest/
+
+# Local downloaded Minecraft resource pack (never commit copyrighted assets)
+.cache/
+apps/playground/public/mc-pack.zip

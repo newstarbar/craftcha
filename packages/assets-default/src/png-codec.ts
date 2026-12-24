@@ -147,6 +147,11 @@ export function decodePng(bytes: Uint8Array): RgbaImage {
     }
   }
 
+  const trnsGray = colorType === 0 && trns && trns.length >= 2 ? ((trns[0]! << 8) | trns[1]!) : -1;
+  const trnsR = colorType === 2 && trns && trns.length >= 6 ? ((trns[0]! << 8) | trns[1]!) : -1;
+  const trnsG = colorType === 2 && trns && trns.length >= 6 ? ((trns[2]! << 8) | trns[3]!) : -1;
+  const trnsB = colorType === 2 && trns && trns.length >= 6 ? ((trns[4]! << 8) | trns[5]!) : -1;
+
   const rgba = new Uint8Array(width * height * 4);
   for (let y = 0; y < height; y++) {
     const rowStart = y * rowBytes;
@@ -156,17 +161,48 @@ export function decodePng(bytes: Uint8Array): RgbaImage {
         const i = rowStart + x * 4;
         rgba[outIdx] = reconstructed[i]!; rgba[outIdx + 1] = reconstructed[i + 1]!;
         rgba[outIdx + 2] = reconstructed[i + 2]!; rgba[outIdx + 3] = reconstructed[i + 3]!;
+      } else if (colorType === 6 && bitDepth === 16) {
+        const i = rowStart + x * 8;
+        rgba[outIdx] = reconstructed[i]!; rgba[outIdx + 1] = reconstructed[i + 2]!;
+        rgba[outIdx + 2] = reconstructed[i + 4]!; rgba[outIdx + 3] = reconstructed[i + 6]!;
       } else if (colorType === 2 && bitDepth === 8) {
         const i = rowStart + x * 3;
-        rgba[outIdx] = reconstructed[i]!; rgba[outIdx + 1] = reconstructed[i + 1]!;
-        rgba[outIdx + 2] = reconstructed[i + 2]!; rgba[outIdx + 3] = 255;
+        const r = reconstructed[i]!, g = reconstructed[i + 1]!, b = reconstructed[i + 2]!;
+        const isTransparent = trnsR >= 0 && r === trnsR && g === trnsG && b === trnsB;
+        rgba[outIdx] = r; rgba[outIdx + 1] = g; rgba[outIdx + 2] = b; rgba[outIdx + 3] = isTransparent ? 0 : 255;
+      } else if (colorType === 2 && bitDepth === 16) {
+        const i = rowStart + x * 6;
+        const r16 = (reconstructed[i]! << 8) | reconstructed[i + 1]!;
+        const g16 = (reconstructed[i + 2]! << 8) | reconstructed[i + 3]!;
+        const b16 = (reconstructed[i + 4]! << 8) | reconstructed[i + 5]!;
+        const isTransparent = trnsR >= 0 && r16 === trnsR && g16 === trnsG && b16 === trnsB;
+        rgba[outIdx] = reconstructed[i]!; rgba[outIdx + 1] = reconstructed[i + 2]!;
+        rgba[outIdx + 2] = reconstructed[i + 4]!; rgba[outIdx + 3] = isTransparent ? 0 : 255;
       } else if (colorType === 4 && bitDepth === 8) {
         const i = rowStart + x * 2;
         const g = reconstructed[i]!;
         rgba[outIdx] = g; rgba[outIdx + 1] = g; rgba[outIdx + 2] = g; rgba[outIdx + 3] = reconstructed[i + 1]!;
+      } else if (colorType === 4 && bitDepth === 16) {
+        const i = rowStart + x * 4;
+        const g = reconstructed[i]!;
+        rgba[outIdx] = g; rgba[outIdx + 1] = g; rgba[outIdx + 2] = g; rgba[outIdx + 3] = reconstructed[i + 2]!;
       } else if (colorType === 0 && bitDepth === 8) {
         const g = reconstructed[rowStart + x]!;
-        rgba[outIdx] = g; rgba[outIdx + 1] = g; rgba[outIdx + 2] = g; rgba[outIdx + 3] = 255;
+        const isTransparent = trnsGray >= 0 && g === trnsGray;
+        rgba[outIdx] = g; rgba[outIdx + 1] = g; rgba[outIdx + 2] = g; rgba[outIdx + 3] = isTransparent ? 0 : 255;
+      } else if (colorType === 0 && bitDepth === 16) {
+        const i = rowStart + x * 2;
+        const g16 = (reconstructed[i]! << 8) | reconstructed[i + 1]!;
+        const isTransparent = trnsGray >= 0 && g16 === trnsGray;
+        const g = reconstructed[i]!;
+        rgba[outIdx] = g; rgba[outIdx + 1] = g; rgba[outIdx + 2] = g; rgba[outIdx + 3] = isTransparent ? 0 : 255;
+      } else if (colorType === 0 && bitDepth < 8) {
+        const perByte = 8 / bitDepth;
+        const maxVal = (1 << bitDepth) - 1;
+        const sample = (reconstructed[rowStart + Math.floor(x / perByte)]! >>> (8 - bitDepth * ((x % perByte) + 1))) & maxVal;
+        const isTransparent = trnsGray >= 0 && sample === trnsGray;
+        const g = Math.round((sample * 255) / maxVal);
+        rgba[outIdx] = g; rgba[outIdx + 1] = g; rgba[outIdx + 2] = g; rgba[outIdx + 3] = isTransparent ? 0 : 255;
       } else if (colorType === 3 && palette) {
         const idx = bitDepth === 8
           ? reconstructed[rowStart + x]!
