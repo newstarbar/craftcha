@@ -4,7 +4,26 @@ export interface PlaygroundDict {
   pageTitle: string;
   brandSubtitle: string;
   langToggleLabel: string;
+  securityDocs: string;
   githubRepo: string;
+  statusModeLocal: string;
+  statusModeRemote: string;
+
+  chipRecipes: string;
+  chipZeroTruth: string;
+  chipReplay: string;
+  kbdLClick: string;
+  guidePickPlace: string;
+  kbdRClick: string;
+  guideSplitOne: string;
+  kbdShift: string;
+  guideQuickMove: string;
+  kbdDrag: string;
+  guideEvenSplit: string;
+
+  diffShortEasy: string;
+  diffShortMedium: string;
+  diffShortHard: string;
 
   configHeading: string;
   labelEngineMode: string;
@@ -30,6 +49,8 @@ export interface PlaygroundDict {
   labelUsername: string;
   btnSubmitForm: string;
   btnAutoSolve: string;
+  siteverifyOutputLabel: string;
+  hiddenInputHint: string;
   formResultIdle: string;
   formNoToken: string;
   formRemoteNote: string;
@@ -47,6 +68,9 @@ export interface PlaygroundDict {
   riskPass: string;
   riskEscalate: string;
   riskReject: string;
+  scalePass: string;
+  scaleEscalate: string;
+  scaleReject: string;
   metricScore: string;
   metricInput: string;
   metricTrusted: string;
@@ -59,10 +83,18 @@ export interface PlaygroundDict {
   vizCursorPath: string;
   vizCanvasPlaceholder: string;
   vizAtlasTitle: string;
+  legendMove: string;
+  legendDown: string;
+  legendUp: string;
+  atlasHint: string;
 
   tabActions: string;
   tabChallenge: string;
+  tabEmbed: string;
+  btnCopy: string;
+  btnCopied: string;
 
+  footerSecurityLink: string;
   footerDisclaimerHtml: string;
 }
 
@@ -71,7 +103,26 @@ export const PLAYGROUND_I18N: Record<PlaygroundLocale, PlaygroundDict> = {
     pageTitle: 'Craftcha — Minecraft 工作台多步合成人机验证 Playground',
     brandSubtitle: '开源 Minecraft 风格多步合成人机验证 · 零版权素材依赖 · 服务端确定性重放',
     langToggleLabel: 'English',
-    githubRepo: 'GitHub 仓库',
+    securityDocs: '安全文档',
+    githubRepo: 'GitHub',
+    statusModeLocal: '本地引擎',
+    statusModeRemote: '远程服务端',
+
+    chipRecipes: '85 配方 · 112 原创 CC0 图标',
+    chipZeroTruth: '前端零配方真值',
+    chipReplay: '服务端确定性 FSM 重放',
+    kbdLClick: '左键',
+    guidePickPlace: '拿取 / 放置',
+    kbdRClick: '右键',
+    guideSplitOne: '拆分 / 放 1 个',
+    kbdShift: 'Shift+左键',
+    guideQuickMove: '快速移动',
+    kbdDrag: '按住拖动',
+    guideEvenSplit: '均分铺放',
+
+    diffShortEasy: '简单',
+    diffShortMedium: '中等',
+    diffShortHard: '困难',
 
     configHeading: '运行配置',
     labelEngineMode: '验证引擎模式',
@@ -93,10 +144,12 @@ export const PLAYGROUND_I18N: Record<PlaygroundLocale, PlaygroundDict> = {
     labelTargetItem: '指定目标物品（测试）',
     optTargetRandom: '随机（按难度自动出题）',
 
-    formHeading: '登录表单演示（自动注入隐藏字段）',
+    formHeading: '在线工作台与登录表单演示',
     labelUsername: '用户名',
     btnSubmitForm: '提交表单并运行 /siteverify',
-    btnAutoSolve: '自动求解演示（本地模式）',
+    btnAutoSolve: '查看解法步骤（本地预览）',
+    siteverifyOutputLabel: '/v1/captcha/siteverify 返回结果',
+    hiddenInputHint: '通过后自动注入 craftcha-response',
     formResultIdle: '完成上方工作台合成验证后，点击提交表单即可查看自动注入的 `craftcha-response` 隐藏字段与 `/v1/captcha/siteverify` 核销结果。',
     formNoToken: '尚未生成 `craftcha-response` 凭证，请先完成上方合成验证！',
     formRemoteNote: '在远程模式下，应由你的业务后端携带此 token + secret 请求 /v1/captcha/siteverify 完成核销。',
@@ -114,6 +167,9 @@ export const PLAYGROUND_I18N: Record<PlaygroundLocale, PlaygroundDict> = {
     riskPass: '通过',
     riskEscalate: '加难复核',
     riskReject: '拒绝',
+    scalePass: '0–35 通过',
+    scaleEscalate: '36–69 灰度加难',
+    scaleReject: '70–100 拒绝',
     metricScore: '风险评分',
     metricInput: '输入方式',
     metricTrusted: '可信事件比',
@@ -125,11 +181,19 @@ export const PLAYGROUND_I18N: Record<PlaygroundLocale, PlaygroundDict> = {
     vizZeroIds: 'DOM 零真实物品 ID 泄露',
     vizCursorPath: '指针轨迹与槽位落点',
     vizCanvasPlaceholder: '在工作台操作以实时捕获指针轨迹...',
-    vizAtlasTitle: '本局随机精灵图（Shuffled）',
+    vizAtlasTitle: '随机精灵图 (Shuffled)',
+    legendMove: '移动轨迹',
+    legendDown: '按下',
+    legendUp: '抬起',
+    atlasHint: '每局洗牌 · 零真实物品 ID',
 
-    tabActions: '操作指令流 (Actions)',
-    tabChallenge: '题目数据 (Challenge JSON)',
+    tabActions: '操作流',
+    tabChallenge: '题目 JSON',
+    tabEmbed: '接入代码',
+    btnCopy: '复制',
+    btnCopied: '已复制',
 
+    footerSecurityLink: '生产安全部署指南',
     footerDisclaimerHtml:
       '<strong>免责声明：</strong>Craftcha 为独立开源项目，并非 Minecraft 官方产品，亦未获得 Mojang AB 或 Microsoft 批准或关联。默认内置素材均为 100% 原创程序化像素画（CC0-1.0 协议）。',
   },
@@ -137,7 +201,26 @@ export const PLAYGROUND_I18N: Record<PlaygroundLocale, PlaygroundDict> = {
     pageTitle: 'Craftcha — Minecraft Crafting Table CAPTCHA Playground',
     brandSubtitle: 'Open-source Minecraft-style Multi-Step Crafting CAPTCHA · Zero Copyright Assets · Deterministic Server Replay',
     langToggleLabel: '中文',
-    githubRepo: 'GitHub Repo',
+    securityDocs: 'Security',
+    githubRepo: 'GitHub',
+    statusModeLocal: 'Local Engine',
+    statusModeRemote: 'Remote HTTP',
+
+    chipRecipes: '85 Recipes · 112 CC0 Icons',
+    chipZeroTruth: 'Zero Recipe Truth on Client',
+    chipReplay: 'Deterministic FSM Replay',
+    kbdLClick: 'Left Click',
+    guidePickPlace: 'Pick / Place',
+    kbdRClick: 'Right Click',
+    guideSplitOne: 'Split / Place 1',
+    kbdShift: 'Shift+Click',
+    guideQuickMove: 'Quick Move',
+    kbdDrag: 'Drag',
+    guideEvenSplit: 'Distribute',
+
+    diffShortEasy: 'Easy',
+    diffShortMedium: 'Medium',
+    diffShortHard: 'Hard',
 
     configHeading: 'Configuration',
     labelEngineMode: 'Engine Mode',
@@ -159,10 +242,12 @@ export const PLAYGROUND_I18N: Record<PlaygroundLocale, PlaygroundDict> = {
     labelTargetItem: 'Target Item (Test)',
     optTargetRandom: 'Random (By Difficulty)',
 
-    formHeading: 'Demo Login Form (Auto Hidden Input Injection)',
+    formHeading: 'Live Workbench & Demo Login Form',
     labelUsername: 'Username',
     btnSubmitForm: 'Submit Form & Run /siteverify',
-    btnAutoSolve: 'Auto-Solve Demo (Local)',
+    btnAutoSolve: 'Preview Recipe Steps (Local)',
+    siteverifyOutputLabel: '/v1/captcha/siteverify output',
+    hiddenInputHint: 'auto-injects craftcha-response',
     formResultIdle: 'Complete the crafting challenge above, then submit the form to inspect the injected `craftcha-response` hidden field and `/v1/captcha/siteverify` result.',
     formNoToken: 'No `craftcha-response` token found yet. Complete the crafting challenge first!',
     formRemoteNote: 'In Remote mode, your backend should POST this token + secret to /v1/captcha/siteverify.',
@@ -180,6 +265,9 @@ export const PLAYGROUND_I18N: Record<PlaygroundLocale, PlaygroundDict> = {
     riskPass: 'Pass',
     riskEscalate: 'Escalate',
     riskReject: 'Reject',
+    scalePass: '0–35 Pass',
+    scaleEscalate: '36–69 Escalate',
+    scaleReject: '70–100 Reject',
     metricScore: 'Risk Score',
     metricInput: 'Input Mode',
     metricTrusted: 'Trusted Ratio',
@@ -191,11 +279,19 @@ export const PLAYGROUND_I18N: Record<PlaygroundLocale, PlaygroundDict> = {
     vizZeroIds: 'Zero real item IDs in DOM',
     vizCursorPath: 'Cursor Path & Slot Hits',
     vizCanvasPlaceholder: 'Interact with workbench to capture track...',
-    vizAtlasTitle: 'Session Sprite Atlas (Shuffled)',
+    vizAtlasTitle: 'Sprite Atlas (Shuffled)',
+    legendMove: 'Path',
+    legendDown: 'Down',
+    legendUp: 'Up',
+    atlasHint: 'Shuffled per session · opaque tokens',
 
-    tabActions: 'Actions Stream',
+    tabActions: 'Actions',
     tabChallenge: 'Challenge JSON',
+    tabEmbed: 'Embed Code',
+    btnCopy: 'Copy',
+    btnCopied: 'Copied!',
 
+    footerSecurityLink: 'Production Security Guide',
     footerDisclaimerHtml:
       '<strong>Disclaimer:</strong> Craftcha is an independent open-source project and is NOT an official Minecraft product, nor approved by or associated with Mojang AB or Microsoft. Default textures are 100% original procedural pixel art licensed under CC0-1.0.',
   },

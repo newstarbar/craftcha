@@ -38,6 +38,16 @@ jobs:
       - name: Build packages and Playground
         run: pnpm build:packages && pnpm --filter @craftcha/playground build
 
+      - name: Verify public artifact
+        shell: bash
+        run: |
+          test -s apps/playground/dist/index.html
+          test -s apps/playground/dist/logo.svg
+          if find apps/playground/dist -type f \( -iname '*.zip' -o -iname '*.jar' \) -print -quit | grep -q .; then
+            echo "::error::Resource archives must not be published to Pages."
+            exit 1
+          fi
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 

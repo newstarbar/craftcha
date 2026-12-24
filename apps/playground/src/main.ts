@@ -22,6 +22,9 @@ const localService = new CraftchaService({
 
 const widget = document.getElementById('widget') as CraftchaWidgetElement;
 const btnLangToggle = document.getElementById('btn-lang-toggle') as HTMLButtonElement;
+const engineStatusPill = document.getElementById('engine-status-pill') as HTMLElement;
+const engineStatusText = document.getElementById('engine-status-text') as HTMLElement;
+
 const ctrlMode = document.getElementById('ctrl-mode') as HTMLSelectElement;
 const endpointWrap = document.getElementById('endpoint-wrap') as HTMLElement;
 const ctrlEndpoint = document.getElementById('ctrl-endpoint') as HTMLInputElement;
@@ -30,6 +33,10 @@ const ctrlHint = document.getElementById('ctrl-hint') as HTMLSelectElement;
 const ctrlTheme = document.getElementById('ctrl-theme') as HTMLSelectElement;
 const ctrlLocale = document.getElementById('ctrl-locale') as HTMLSelectElement;
 const ctrlTargetItem = document.getElementById('ctrl-target-item') as HTMLSelectElement;
+
+const quickDiffButtons = document.querySelectorAll<HTMLButtonElement>('[data-quick-diff]');
+const btnQuickTheme = document.getElementById('btn-quick-theme') as HTMLButtonElement;
+const quickThemeIcon = document.getElementById('quick-theme-icon') as HTMLElement;
 
 const CRAFTABLE_ITEM_IDS = Array.from(RECIPES_BY_OUTPUT.keys()).sort((a, b) => a.localeCompare(b));
 
@@ -61,6 +68,8 @@ const packStatus = document.getElementById('pack-status') as HTMLElement;
 const btnResetPack = document.getElementById('btn-reset-pack') as HTMLButtonElement;
 
 const riskBadge = document.getElementById('risk-badge') as HTMLElement;
+const riskMeterFill = document.getElementById('risk-meter-fill') as HTMLElement;
+const riskMeterThumb = document.getElementById('risk-meter-thumb') as HTMLElement;
 const mScore = document.getElementById('m-score') as HTMLElement;
 const mInput = document.getElementById('m-input') as HTMLElement;
 const mTrusted = document.getElementById('m-trusted') as HTMLElement;
@@ -68,11 +77,17 @@ const mActions = document.getElementById('m-actions') as HTMLElement;
 const riskSignalsEl = document.getElementById('risk-signals') as HTMLUListElement;
 
 const trackCanvas = document.getElementById('track-canvas') as HTMLCanvasElement;
+const vizPointCount = document.getElementById('viz-point-count') as HTMLElement;
+const vizAtlasMeta = document.getElementById('viz-atlas-meta') as HTMLElement;
 const atlasPreview = document.getElementById('atlas-preview') as HTMLImageElement;
-const inspectorOutput = document.getElementById('inspector-output') as HTMLPreElement;
 
-let activeTab: 'actions' | 'challenge' = 'actions';
+const inspectorOutput = document.getElementById('inspector-output') as HTMLPreElement;
+const tabActionsCount = document.getElementById('tab-actions-count') as HTMLElement;
+const btnCopyInspector = document.getElementById('btn-copy-inspector') as HTMLButtonElement;
+
+let activeTab: 'actions' | 'challenge' | 'embed' = 'actions';
 let formResultPristine = true;
+let copyResetTimer: ReturnType<typeof setTimeout> | null = null;
 
 type PackState =
   | { kind: 'default' }
@@ -99,22 +114,69 @@ function t(): PlaygroundDict {
   return PLAYGROUND_I18N[currentLocale];
 }
 
+function syncEngineStatusPill(): void {
+  const isRemote = ctrlMode.value === 'remote';
+  engineStatusPill.className = `status-pill ${isRemote ? 'remote' : 'local'}`;
+  engineStatusText.textContent = isRemote ? t().statusModeRemote : t().statusModeLocal;
+}
+
+function syncQuickToolbar(): void {
+  const diff = ctrlDifficulty.value;
+  quickDiffButtons.forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.quickDiff === diff);
+  });
+  quickThemeIcon.textContent = ctrlTheme.value === 'dark' ? '☾' : '☀';
+}
+
 function renderPackStatus(): void {
   const dict = t();
+  packStatus.className = 'pack-status-pill';
   switch (packState.kind) {
     case 'default':
       packStatus.textContent = dict.packStatusDefault;
       break;
     case 'auto':
+      packStatus.classList.add('custom');
       packStatus.textContent = dict.packStatusAutoLoaded(packState.count);
       break;
     case 'custom':
+      packStatus.classList.add('custom');
       packStatus.textContent = dict.packStatusCustomLoaded(packState.name, packState.count);
       break;
     case 'error':
+      packStatus.classList.add('error');
       packStatus.textContent = dict.packStatusFailed(packState.message);
       break;
   }
+}
+
+function buildEmbedSnippet(): string {
+  const endpoint = ctrlMode.value === 'remote'
+    ? (ctrlEndpoint.value.trim() || 'https://captcha.example.com')
+    : 'https://captcha.example.com';
+  const difficulty = ctrlDifficulty.value;
+  const hintMode = ctrlHint.value;
+  const theme = ctrlTheme.value;
+  const locale = currentLocale;
+
+  const lines = [
+    '<form action="/api/login" method="POST">',
+    '  <input name="username" required />',
+    '  <craftcha-widget',
+    `    endpoint="${endpoint}"`,
+    `    difficulty="${difficulty}"`,
+    `    hint-mode="${hintMode}"`,
+    `    theme="${theme}"`,
+    `    locale="${locale}"`,
+    '  ></craftcha-widget>',
+    '  <button type="submit">Continue</button>',
+    '</form>',
+    '',
+    '<script type="module">',
+    "  import '@craftcha/widget';",
+    '</script>',
+  ];
+  return lines.join('\n');
 }
 
 function applyLocale(locale: PlaygroundLocale, syncWidget = true): void {
@@ -150,6 +212,8 @@ function applyLocale(locale: PlaygroundLocale, syncWidget = true): void {
 
   populateTargetItemSelect(locale);
   renderPackStatus();
+  syncEngineStatusPill();
+  syncQuickToolbar();
 
   if (syncWidget) {
     widget.setAttribute('locale', locale);
@@ -166,15 +230,47 @@ widget.setTransport({
 function drawTrajectory(snap: WidgetDebugSnapshot): void {
   const ctx = trackCanvas.getContext('2d');
   if (!ctx) return;
-  const w = trackCanvas.width;
-  const h = trackCanvas.height;
-  ctx.clearRect(0, 0, w, h);
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cssW = trackCanvas.clientWidth || 280;
+  const cssH = trackCanvas.clientHeight || 168;
+  const targetW = Math.round(cssW * dpr);
+  const targetH = Math.round(cssH * dpr);
+  if (trackCanvas.width !== targetW || trackCanvas.height !== targetH) {
+    trackCanvas.width = targetW;
+    trackCanvas.height = targetH;
+  }
+
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, cssW, cssH);
+
+  // Subtle blueprint coordinate grid
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+  ctx.lineWidth = 1;
+  for (let x = 24; x < cssW; x += 24) {
+    ctx.beginPath();
+    ctx.moveTo(x + 0.5, 0);
+    ctx.lineTo(x + 0.5, cssH);
+    ctx.stroke();
+  }
+  for (let y = 24; y < cssH; y += 24) {
+    ctx.beginPath();
+    ctx.moveTo(0, y + 0.5);
+    ctx.lineTo(cssW, y + 0.5);
+    ctx.stroke();
+  }
 
   const pts = decodePointerTrackForViz(snap.telemetry.pointerTrack);
+  vizPointCount.textContent = `${pts.length} pts`;
+
   if (pts.length === 0) {
     ctx.fillStyle = '#64748b';
-    ctx.font = '11px monospace';
-    ctx.fillText(t().vizCanvasPlaceholder, 12, h / 2);
+    ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(t().vizCanvasPlaceholder, cssW / 2, cssH / 2);
+    ctx.restore();
     return;
   }
 
@@ -189,39 +285,68 @@ function drawTrajectory(snap: WidgetDebugSnapshot): void {
   const spanY = Math.max(1, maxY - minY);
   const pad = 16;
 
-  const mapX = (x: number) => pad + ((x - minX) / spanX) * (w - pad * 2);
-  const mapY = (y: number) => pad + ((y - minY) / spanY) * (h - pad * 2);
+  const mapX = (x: number) => pad + ((x - minX) / spanX) * (cssW - pad * 2);
+  const mapY = (y: number) => pad + ((y - minY) / spanY) * (cssH - pad * 2);
 
-  ctx.strokeStyle = '#38bdf8';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  pts.forEach((p, i) => {
-    const px = mapX(p.x);
-    const py = mapY(p.y);
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  });
-  ctx.stroke();
+  // Temporal gradient trajectory stroke
+  const firstPt = pts[0];
+  const lastPt = pts[pts.length - 1];
+  if (firstPt && lastPt && pts.length > 1) {
+    const grad = ctx.createLinearGradient(
+      mapX(firstPt.x),
+      mapY(firstPt.y),
+      mapX(lastPt.x),
+      mapY(lastPt.y),
+    );
+    grad.addColorStop(0, '#38bdf8');
+    grad.addColorStop(1, '#4ade80');
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 1.75;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const px = mapX(p.x);
+      const py = mapY(p.y);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+  }
 
-  // Highlight down/up clicks
+  // Highlight pointer down/up clicks
   for (const p of pts) {
     if (p.evt === 0 || p.evt === 2) {
+      const cx = mapX(p.x);
+      const cy = mapY(p.y);
+      ctx.fillStyle = p.evt === 0 ? 'rgba(34, 197, 94, 0.25)' : 'rgba(250, 204, 21, 0.25)';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.fillStyle = p.evt === 0 ? '#22c55e' : '#facc15';
       ctx.beginPath();
-      ctx.arc(mapX(p.x), mapY(p.y), 3, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 2.75, 0, Math.PI * 2);
       ctx.fill();
     }
   }
+
+  ctx.restore();
 }
 
 function updateHud(snap: WidgetDebugSnapshot): void {
   const dict = t();
+  const actionCount = snap.interaction?.actions.length ?? 0;
+
   mInput.textContent = snap.inputMode;
   mTrusted.textContent = snap.telemetry.trustedRatio.toFixed(2);
-  mActions.textContent = String(snap.interaction?.actions.length ?? 0);
+  mActions.textContent = String(actionCount);
+  tabActionsCount.textContent = String(actionCount);
 
   if (snap.challenge?.atlas.image) {
     atlasPreview.src = snap.challenge.atlas.image;
+    const tokenCount = Object.keys(snap.challenge.atlas.rects).length;
+    vizAtlasMeta.textContent = `${tokenCount} sprites`;
   }
 
   drawTrajectory(snap);
@@ -229,6 +354,7 @@ function updateHud(snap: WidgetDebugSnapshot): void {
   const ver: VerifyResponse | null = snap.lastVerifyResponse;
   if (ver && 'debug' in ver && ver.debug?.risk) {
     const risk = ver.debug.risk;
+    const clampedScore = Math.max(0, Math.min(100, risk.riskScore));
     mScore.textContent = `${risk.riskScore}/100`;
     riskBadge.textContent =
       risk.decision === 'pass'
@@ -238,25 +364,61 @@ function updateHud(snap: WidgetDebugSnapshot): void {
           : dict.riskReject;
     riskBadge.className = `pill ${risk.decision}`;
 
+    riskMeterFill.style.width = `${clampedScore}%`;
+    riskMeterFill.className = `risk-meter-fill ${risk.decision}`;
+    riskMeterThumb.style.left = `${clampedScore}%`;
+    riskMeterThumb.className = `risk-meter-thumb ${risk.decision}`;
+
     if (risk.signals.length === 0) {
-      riskSignalsEl.innerHTML = `<li style="color:#4ade80;">${dict.riskSignalsClean}</li>`;
+      const li = document.createElement('li');
+      li.className = 'signal-item clean';
+      li.textContent = dict.riskSignalsClean;
+      riskSignalsEl.replaceChildren(li);
     } else {
-      riskSignalsEl.innerHTML = risk.signals
-        .map((s) => `<li><strong>${s.code}</strong> (+${s.score}): ${s.detail}</li>`)
-        .join('');
+      riskSignalsEl.replaceChildren(
+        ...risk.signals.map((signal) => {
+          const li = document.createElement('li');
+          li.className = 'signal-item warn';
+
+          const left = document.createElement('span');
+          const code = document.createElement('span');
+          code.className = 'signal-code';
+          code.textContent = signal.code;
+          left.appendChild(code);
+          left.appendChild(document.createTextNode(` — ${signal.detail}`));
+
+          const score = document.createElement('span');
+          score.className = 'signal-score';
+          score.textContent = `+${signal.score}`;
+
+          li.appendChild(left);
+          li.appendChild(score);
+          return li;
+        }),
+      );
     }
   } else if (!ver) {
     mScore.textContent = '—';
     riskBadge.textContent = dict.riskPending;
     riskBadge.className = 'pill neutral';
-    riskSignalsEl.innerHTML = `<li class="muted">${dict.riskSignalsIdle}</li>`;
+    riskMeterFill.style.width = '0%';
+    riskMeterFill.className = 'risk-meter-fill';
+    riskMeterThumb.className = 'risk-meter-thumb hidden';
+
+    const li = document.createElement('li');
+    li.className = 'signal-item idle';
+    li.textContent = dict.riskSignalsIdle;
+    riskSignalsEl.replaceChildren(li);
   }
 
   if (activeTab === 'actions') {
     inspectorOutput.textContent = JSON.stringify(snap.interaction?.actions ?? [], null, 2);
+  } else if (activeTab === 'embed') {
+    inspectorOutput.textContent = buildEmbedSnippet();
   } else if (snap.challenge) {
     const redacted = {
       ...snap.challenge,
+      challengeToken: snap.challenge.challengeToken ? '[redacted]' : undefined,
       atlas: {
         ...snap.challenge.atlas,
         image: `${snap.challenge.atlas.image.slice(0, 48)}... (${snap.challenge.atlas.image.length} chars)`,
@@ -293,9 +455,31 @@ ctrlLocale.addEventListener('change', () => {
   applyLocale(next, true);
 });
 
+// Quick Difficulty Segmented Control
+quickDiffButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const diff = btn.dataset.quickDiff;
+    if (!diff) return;
+    ctrlDifficulty.value = diff;
+    syncQuickToolbar();
+    widget.setAttribute('difficulty', diff);
+    updateHud(widget.getDebugSnapshot());
+  });
+});
+
+// Quick Theme Toggle
+btnQuickTheme.addEventListener('click', () => {
+  const nextTheme = ctrlTheme.value === 'dark' ? 'light' : 'dark';
+  ctrlTheme.value = nextTheme;
+  syncQuickToolbar();
+  widget.setAttribute('theme', nextTheme);
+  updateHud(widget.getDebugSnapshot());
+});
+
 // Controls
 ctrlMode.addEventListener('change', () => {
   const mode = ctrlMode.value;
+  syncEngineStatusPill();
   if (mode === 'remote') {
     endpointWrap.classList.remove('hidden');
     widget.setAttribute('mode', 'remote');
@@ -308,24 +492,31 @@ ctrlMode.addEventListener('change', () => {
     btnAutoSolve.disabled = false;
     void widget.reload();
   }
+  updateHud(widget.getDebugSnapshot());
 });
 
 ctrlEndpoint.addEventListener('change', () => {
   if (ctrlMode.value === 'remote') {
     widget.setAttribute('endpoint', ctrlEndpoint.value.trim());
   }
+  updateHud(widget.getDebugSnapshot());
 });
 
 ctrlDifficulty.addEventListener('change', () => {
+  syncQuickToolbar();
   widget.setAttribute('difficulty', ctrlDifficulty.value);
+  updateHud(widget.getDebugSnapshot());
 });
 
 ctrlHint.addEventListener('change', () => {
   widget.setAttribute('hint-mode', ctrlHint.value);
+  updateHud(widget.getDebugSnapshot());
 });
 
 ctrlTheme.addEventListener('change', () => {
+  syncQuickToolbar();
   widget.setAttribute('theme', ctrlTheme.value);
+  updateHud(widget.getDebugSnapshot());
 });
 
 ctrlTargetItem.addEventListener('change', () => {
@@ -339,9 +530,28 @@ document.querySelectorAll<HTMLButtonElement>('.tab').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
     btn.classList.add('active');
-    activeTab = btn.dataset.tab === 'challenge' ? 'challenge' : 'actions';
+    const tab = btn.dataset.tab;
+    activeTab = tab === 'challenge' ? 'challenge' : tab === 'embed' ? 'embed' : 'actions';
     updateHud(widget.getDebugSnapshot());
   });
+});
+
+// Copy Inspector Output
+btnCopyInspector.addEventListener('click', async () => {
+  const content = inspectorOutput.textContent ?? '';
+  if (!content) return;
+  try {
+    await navigator.clipboard.writeText(content);
+    btnCopyInspector.textContent = t().btnCopied;
+    btnCopyInspector.classList.add('copied');
+    if (copyResetTimer) clearTimeout(copyResetTimer);
+    copyResetTimer = setTimeout(() => {
+      btnCopyInspector.textContent = t().btnCopy;
+      btnCopyInspector.classList.remove('copied');
+    }, 1500);
+  } catch {
+    // ignore clipboard failures in restricted contexts
+  }
 });
 
 // Form submit + /siteverify demo
@@ -360,23 +570,23 @@ demoForm.addEventListener('submit', async (ev) => {
   if (ctrlMode.value === 'local') {
     const sv = await localService.siteverify({ secret: LOCAL_SECRET, token });
     formResult.textContent = JSON.stringify(
-      { submittedForm: { username, 'craftcha-response': `${token.slice(0, 36)}...` }, siteverify: sv },
+      { submittedForm: { username, 'craftcha-response': '[redacted]' }, siteverify: sv },
       null,
-      2
+      2,
     );
   } else {
     formResult.textContent = JSON.stringify(
       {
-        submittedForm: { username, 'craftcha-response': token },
+        submittedForm: { username, 'craftcha-response': '[redacted]' },
         note: t().formRemoteNote,
       },
       null,
-      2
+      2,
     );
   }
 });
 
-// Auto-solve demo (Local Mode only, uses debug plan + solver to simulate verification)
+// Local-only recipe preview: never send simulated evidence to the verifier.
 btnAutoSolve.addEventListener('click', async () => {
   const snap = widget.getDebugSnapshot();
   if (!snap.challenge) return;
@@ -386,43 +596,18 @@ btnAutoSolve.addEventListener('click', async () => {
   if (!solved.solvable) return;
 
   formResultPristine = false;
-  const res = await localService.verify({
-    challengeId: snap.challenge.challengeId,
-    inputMode: 'touch',
-    viewport: { w: window.innerWidth, h: window.innerHeight, dpr: window.devicePixelRatio || 1 },
-    actions: solved.actions,
-    telemetry: {
-      renderedAt: Date.now() - 2400,
-      firstInteractMs: 420,
-      trustedRatio: 1.0,
-      slotHits: [
-        { slot: 'inv:0', rx: 0.37, ry: 0.61, t: 440 },
-        { slot: 'grid:4', rx: 0.59, ry: 0.42, t: 780 },
-        { slot: 'output', rx: 0.46, ry: 0.53, t: 1120 },
-      ],
-      pointerTrack: [],
-    },
-  });
-
+  // A recipe preview is not a human verification. Do not fabricate evidence or issue a pass token.
   formResult.textContent = JSON.stringify(
     {
       autoSolverDemo: true,
-      steps: plan.steps.map((s) => `${s.recipeId} ×${s.craftTimes}`),
-      verifyResult: res,
+      recipeSolvable: solved.solvable,
+      steps: plan.steps.map((step) => ({ recipe: step.recipeId, count: step.craftTimes })),
+      verification: 'preview-only',
+      passTokenIssued: false,
     },
     null,
-    2
+    2,
   );
-  if (res.status === 'passed') {
-    let hidden = demoForm.querySelector<HTMLInputElement>('input[name="craftcha-response"]');
-    if (!hidden) {
-      hidden = document.createElement('input');
-      hidden.type = 'hidden';
-      hidden.name = 'craftcha-response';
-      demoForm.appendChild(hidden);
-    }
-    hidden.value = res.passToken;
-  }
 });
 
 // Custom Minecraft .zip / .jar Resource Pack Loader
@@ -469,6 +654,7 @@ btnResetPack.addEventListener('click', async () => {
 
 // Auto-load local gitignored Minecraft pack (apps/playground/public/mc-pack.zip) if present
 async function tryAutoLoadLocalMcPack(): Promise<void> {
+  if (new URLSearchParams(window.location.search).get('pack') === 'default') return;
   try {
     const res = await fetch('./mc-pack.zip', { cache: 'no-store' });
     if (!res.ok) return;
@@ -489,6 +675,10 @@ async function tryAutoLoadLocalMcPack(): Promise<void> {
   }
 }
 
+window.addEventListener('resize', () => {
+  drawTrajectory(widget.getDebugSnapshot());
+});
+
 // Initialize full-page i18n and sync widget locale on startup
 applyLocale(currentLocale, true);
-void tryAutoLoadLocalMcPack();
+if (import.meta.env.DEV) void tryAutoLoadLocalMcPack();
