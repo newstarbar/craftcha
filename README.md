@@ -17,6 +17,9 @@
   <a href="https://newstarbar.github.io/craftcha/">
     <img src="https://img.shields.io/badge/Live%20Playground-Try%20Now-16a34a?style=flat-square&logo=githubpages&logoColor=white" alt="Live Playground" />
   </a>
+  <a href="https://github.com/newstarbar/craftcha/actions/workflows/ci.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/newstarbar/craftcha/ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=CI" alt="CI Status" />
+  </a>
   <a href="https://github.com/newstarbar/craftcha/actions/workflows/deploy-playground.yml">
     <img src="https://img.shields.io/github/actions/workflow/status/newstarbar/craftcha/deploy-playground.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=Pages%20Deploy" alt="GitHub Pages Deploy Status" />
   </a>
@@ -33,10 +36,10 @@
   </a>
 </p>
 
-<h3>Open-source Minecraft-style multi-step crafting table CAPTCHA for the modern web</h3>
+<h3>Open-source Minecraft-style multi-step crafting table CAPTCHA plugin for the modern web</h3>
 
 <p>
-  85 built-in recipes &amp; 112 original CC0-1.0 pixel icons · Pure TypeScript with zero native C++ dependencies<br />
+  Drop-in Web Component &amp; CDN bundle (~18.5 kB gzip) · Multi-framework backend SDK · Zero native C++ dependencies<br />
   Deterministic server-side FSM replay · Per-session shuffled sprite atlases · Input-aware behavioral risk scoring
 </p>
 
@@ -44,13 +47,12 @@
   <strong>English</strong> · <a href="./README.zh-CN.md">简体中文</a>
   &nbsp;&nbsp;|&nbsp;&nbsp;
   <a href="https://newstarbar.github.io/craftcha/">Live Playground</a> ·
-  <a href="#why-craftcha">Features</a> ·
-  <a href="#architecture">Architecture</a> ·
-  <a href="#quick-start">Quick Start</a> ·
-  <a href="#packages">Packages</a> ·
-  <a href="#api--configuration-reference">API &amp; Config</a> ·
-  <a href="./docs/security.md">Security</a> ·
-  <a href="#contributing">Contributing</a>
+  <a href="./docs/getting-started.md">Getting Started</a> ·
+  <a href="./docs/widget-api.md">Widget API</a> ·
+  <a href="./docs/server-sdk.md">Server SDK</a> ·
+  <a href="./docs/api-reference.md">REST / OpenAPI</a> ·
+  <a href="./examples/README.md">Examples</a> ·
+  <a href="./docs/security.md">Security</a>
 </p>
 
 </div>
@@ -62,7 +64,7 @@
 > [!TIP]
 > **Try Craftcha directly in your browser — no backend setup required:** [**newstarbar.github.io/craftcha**](https://newstarbar.github.io/craftcha/)
 >
-> Experience 1:1 PC crafting controls, toggle **Classic Light** and **Obsidian Dark** themes, inspect real-time **Behavioral Risk Telemetry**, **Pointer Trajectories**, and **Shuffled Sprite Atlases**, copy live `<craftcha-widget>` embed code, or drop in your own Minecraft `.zip` resource pack / client `.jar`.
+> Experience 1:1 PC crafting controls, toggle **Classic Light**, **Obsidian Dark**, and **System Auto** themes, inspect real-time **Behavioral Risk Telemetry**, **Pointer Trajectories**, and **Shuffled Sprite Atlases**, copy live `<craftcha-widget>` CDN / npm / backend embed code, or drop in your own Minecraft `.zip` resource pack / client `.jar`.
 
 <div align="center">
   <a href="https://newstarbar.github.io/craftcha/">
@@ -74,7 +76,7 @@
 
 ### Themes & Interaction Modes
 
-`<craftcha-widget>` ships as a self-contained Shadow DOM Web Component with built-in **Classic Light** and **Obsidian Dark** themes, responsive desktop/touch switching, and full keyboard accessibility.
+`<craftcha-widget>` ships as a self-contained Shadow DOM Web Component with built-in **Classic Light**, **Obsidian Dark**, and **System Auto** (`prefers-color-scheme`) themes, CSS `::part()` customization hooks, `@media (prefers-reduced-motion: reduce)` support, responsive desktop/touch switching, and full keyboard accessibility.
 
 <div align="center">
   <img src="./assets/widget-themes.png" alt="Side-by-side comparison of Craftcha Classic Light theme and Obsidian Dark theme with live crafting output preview" width="100%" />
@@ -109,7 +111,7 @@
     </td>
     <td width="50%" valign="top">
       <h4>Zero Recipe Truth on the Frontend</h4>
-      Every challenge mints random session-scoped <code>itemToken</code>s (<code>t_9a3f</code>) and packs a freshly shuffled PNG sprite atlas. Clients render local output previews via a salted <code>SHA-256</code> <code>previewMap</code>; in remote mode, the recipe catalog never leaves the server.
+      Every challenge mints random session-scoped <code>itemToken</code>s (<code>t_9a3f</code>) and packs a freshly shuffled PNG sprite atlas. Clients render local output previews via a salted <code>SHA-256</code> <code>previewMap</code>; in remote mode, the recipe catalog never leaves the server and the standalone widget bundle leaks zero item IDs.
     </td>
   </tr>
   <tr>
@@ -124,12 +126,12 @@
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h4>Pure TypeScript · Zero Native C++</h4>
-      Built with pure JS PNG encoding/decoding (<code>fflate</code>), nearest-neighbor upscaling, and standard Web Crypto (<code>AES-256-GCM</code> / <code>SHA-256</code>). Runs anywhere Node.js &gt;= 18, Docker, or standard Web Crypto runtimes execute — no <code>node-gyp</code> or Cairo.
+      <h4>Drop-In Third-Party Plugin Ecosystem</h4>
+      Load <code>&lt;craftcha-widget&gt;</code> via a single CDN <code>&lt;script&gt;</code> tag (IIFE/ESM) or npm with JSX/TS types, CSS <code>::part()</code> theming, <code>theme="auto"</code>, and automatic <code>&lt;form&gt;</code> token &amp; reset integration.
     </td>
     <td width="50%" valign="top">
-      <h4>Drop-In Framework-Free Web Component</h4>
-      <code>&lt;craftcha-widget&gt;</code> isolates styles inside Shadow DOM, works in vanilla HTML, React, Vue, Svelte, or Angular, and automatically injects <code>&lt;input type="hidden" name="craftcha-response"&gt;</code> into its enclosing <code>&lt;form&gt;</code>.
+      <h4>Any Backend · Zero Native C++</h4>
+      Verify tokens with the zero-dependency <code>@craftcha/server/client</code>, embed routes in Hono, Next.js App Router, Cloudflare Workers, Express, or Node <code>http</code>, or self-host via Docker. Pure TS/JS PNG codec (<code>fflate</code>) &amp; Web Crypto <code>AES-256-GCM</code>.
     </td>
   </tr>
 </table>
@@ -143,7 +145,7 @@
 | **Zero Native C++ / Canvas Deps** | Yes (`fflate` + Web Crypto) | N/A | N/A |
 | **Frontend Asset Obfuscation** | Session tokens + shuffled sprite atlas | Static image URLs / labels | Obfuscated JS |
 | **Server Verification Model** | Conservation FSM replay + risk scoring | Label index match | Heuristic scoring only |
-| **Accessibility Support** | Mouse, Touch, Keyboard (`Tab`/`Enter`) | Audio fallback | Script-dependent |
+| **Accessibility Support** | Mouse, Touch, Keyboard (`Tab`/`Enter`), Reduced Motion | Audio fallback | Script-dependent |
 
 ---
 
@@ -165,7 +167,7 @@ flowchart LR
     RES["Resource · CC0 / .zip Pack -> Shuffled Atlas"]
     VAL["Validator · Conservation FSM + Risk Engine"]
     CACHE["Cache · Memory / AEAD + Replay Store / Redis"]
-    APP["CraftchaService + Hono HTTP Routes"]
+    APP["CraftchaService + Hono / Fetch / Node Adapters"]
     APP --> IC
     APP --> GEN --> RES
     APP --> VAL
@@ -174,12 +176,12 @@ flowchart LR
 
   Client -- "1. POST /v1/captcha/challenge" --> APP
   Client -- "2. POST /v1/captcha/verify" --> APP
-  Backend["Your App Backend"] -- "3. POST /v1/captcha/siteverify" --> APP
+  Backend["Your App Backend\n(@craftcha/server/client)"] -- "3. POST /v1/captcha/siteverify" --> APP
 ```
 
 ### Verification Lifecycle
 
-1. **Challenge Issuance (`POST /v1/captcha/challenge`)** — Builds a solvable multi-step recipe DAG for the server-configured difficulty, assigns random session-scoped `itemToken`s, encodes a per-session shuffled PNG sprite atlas, and returns the challenge payload with a salted `previewMap`.
+1. **Challenge Issuance (`POST /v1/captcha/challenge`)** — Builds a solvable multi-step recipe DAG for the server-configured difficulty and hint mode, assigns random session-scoped `itemToken`s, encodes a per-session shuffled PNG sprite atlas, and returns the challenge payload with a salted `previewMap`.
 2. **Client Crafting & Server Replay (`POST /v1/captcha/verify`)** — Replays the recorded FSM action stream on the server, verifies activation evidence and input-channel behavioral risk signals, and either issues an opaque one-use 256-bit `passToken` (`mcc_v2.*`), triggers a single harder escalation challenge, or rejects the attempt.
 3. **Backend Token Redemption (`POST /v1/captcha/siteverify`)** — Your application backend atomically verifies and consumes the submitted `craftcha-response` token using your private `CRAFTCHA_SECRET`.
 
@@ -197,122 +199,125 @@ flowchart LR
 
 ## Quick Start
 
-> [!NOTE]
-> Workspace packages (`@craftcha/*`) are currently version `0.1.0` inside this pnpm monorepo. The browser examples below assume a bundler resolving workspace packages; standalone HTML pages need a bundled script URL or an import map rather than a bare package specifier.
+### 1. Embed `<craftcha-widget>` in Frontend
 
-### 1. Run Locally from Source
-
-```bash
-git clone https://github.com/newstarbar/craftcha.git
-cd craftcha
-pnpm install
-pnpm build
-
-# Terminal 1 — Start the standalone verification server (http://127.0.0.1:8787)
-pnpm dev:server
-
-# Terminal 2 — Start the interactive Playground (http://localhost:5173)
-pnpm dev:playground
-```
-
-### 2. Embed `<craftcha-widget>` in Frontend
-
-#### HTML / Vanilla JS (Bundled ESM)
+#### Plain HTML / CDN (Zero Bundler Required)
 
 ```html
+<script src="https://cdn.jsdelivr.net/npm/@craftcha/widget/dist/craftcha-widget.iife.js" defer></script>
+
 <form action="/api/login" method="POST">
   <input name="username" required />
   <craftcha-widget
-    endpoint="http://127.0.0.1:8787"
-    difficulty="medium"
-    hint-mode="name"
-    theme="light"
+    endpoint="https://captcha.example.com"
+    theme="auto"
     locale="en"
   ></craftcha-widget>
   <button type="submit">Sign In</button>
 </form>
-
-<script type="module">
-  import '@craftcha/widget';
-
-  document.querySelector('craftcha-widget').addEventListener('craftcha:verified', () => {
-    // Hidden input[name="craftcha-response"] is now populated inside the enclosing <form>.
-    // Submit the form to your backend; never log the pass token.
-  });
-</script>
 ```
 
-#### React / TypeScript
+#### React / TypeScript (npm / Bundler)
+
+```bash
+pnpm add @craftcha/widget
+```
 
 ```tsx
 import '@craftcha/widget';
+import '@craftcha/widget/jsx'; // TypeScript JSX definitions for <craftcha-widget>
 
 export function LoginForm() {
   return (
     <form method="POST" action="/api/login">
       <input name="email" type="email" required />
-      <craftcha-widget
-        endpoint="https://captcha.example.com"
-        difficulty="medium"
-        theme="dark"
-        locale="en"
-      />
+      <craftcha-widget endpoint="/api/craftcha" theme="auto" locale="en" />
       <button type="submit">Continue</button>
     </form>
   );
 }
 ```
 
-### 3. Verify Pass Tokens on Your Backend
+### 2. Verify Pass Tokens on Your Backend
 
-#### Option A — Call `/v1/captcha/siteverify` (Any Language)
+#### Option A — Zero-Dependency SDK Client (`@craftcha/server/client`)
 
 ```ts
-const res = await fetch('http://127.0.0.1:8787/v1/captcha/siteverify', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({
-    secret: process.env.CRAFTCHA_SECRET,
-    token: formData.get('craftcha-response'),
-  }),
-});
+import { extractCraftchaToken, verifyCraftchaToken } from '@craftcha/server/client';
 
-const result = await res.json();
+const result = await verifyCraftchaToken({
+  endpoint: process.env.CRAFTCHA_ENDPOINT!,
+  secret: process.env.CRAFTCHA_SECRET!,
+  token: extractCraftchaToken(formData),
+});
 // { success: true, challengeTs: "2026-12-25T12:00:00.000Z", riskScore: 8, errorCodes: [] }
 if (!result.success) {
   throw new Error(`Verification failed: ${result.errorCodes.join(', ')}`);
 }
 ```
 
-#### Option B — Embed `@craftcha/server` SDK Directly (Hono / Multi-Instance Redis)
-
-```ts
-import { CraftchaService, RedisCacheAdapter, createCraftchaRoutes } from '@craftcha/server';
-
-const service = new CraftchaService({
-  secret: process.env.CRAFTCHA_SECRET!,          // 32+ char private random secret
-  mode: 'stateless',                             // 'stateful' | 'stateless'
-  challengeKey: process.env.CRAFTCHA_CHALLENGE_KEY!, // Separate 32-byte base64url key
-  difficulty: 'medium',
-  cache: new RedisCacheAdapter(redisClient),     // Requires atomic GETDEL + SET NX PX
-});
-
-const captchaApp = createCraftchaRoutes(service, {
-  corsOrigin: ['https://app.example.com'],
-  peerAddress: (c) => getVerifiedClientIp(c),    // Socket peer or trusted reverse proxy
-});
-```
-
-### 4. Deploy Standalone Server with Docker
+#### Option B — Raw HTTP `/v1/captcha/siteverify` (Any Language)
 
 ```bash
-# Generate a private 32-byte random secret (store in your secret manager, never commit)
-export CRAFTCHA_SECRET="$(node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))")"
-export CRAFTCHA_CORS_ORIGIN="https://app.example.com"
+curl -X POST https://captcha.example.com/v1/captcha/siteverify \
+  -H "Content-Type: application/json" \
+  -d '{"secret":"YOUR_CRAFTCHA_SECRET","token":"mcc_v2...."}'
+```
 
+### 3. Embed or Self-Host the Verification Service
+
+#### Option A — Embed `@craftcha/server` (Next.js / Workers / Express / Node / Hono)
+
+```ts
+import {
+  CraftchaService,
+  RedisCacheAdapter,
+  createCraftchaFetchHandler,
+  createCraftchaNodeHandler,
+  createCraftchaRoutes,
+} from '@craftcha/server';
+
+const service = new CraftchaService({
+  secret: process.env.CRAFTCHA_SECRET!,              // 32+ char private random secret
+  mode: 'stateless',                                 // 'stateful' | 'stateless'
+  challengeKey: process.env.CRAFTCHA_CHALLENGE_KEY!, // Separate 32-byte base64url key
+  difficulty: 'medium',
+  hintMode: 'name',
+  cache: new RedisCacheAdapter(redisClient),         // Requires atomic GETDEL + SET NX PX
+});
+
+// Next.js App Router, Cloudflare Workers, Bun, Deno, Remix, SvelteKit
+export const fetchHandler = createCraftchaFetchHandler(service, { basePath: '/api/craftcha' });
+
+// Express / Connect / Node.js http
+export const nodeHandler = createCraftchaNodeHandler(service);
+
+// Hono
+export const honoApp = createCraftchaRoutes(service, { basePath: '/api/craftcha' });
+```
+
+#### Option B — Deploy Standalone Server with Docker
+
+```bash
 cd apps/server-standalone
+cp .env.example .env
+# Generate a private 32-byte random CRAFTCHA_SECRET and set CRAFTCHA_CORS_ORIGIN in .env
 docker compose up --build -d
 ```
+
+---
+
+## Documentation & Examples
+
+| Guide | Description |
+| :--- | :--- |
+| [**Getting Started**](./docs/getting-started.md) | 5-minute end-to-end integration guide (CDN, npm, Backend, Docker) |
+| [**Widget API Reference**](./docs/widget-api.md) | Attributes, JS properties/methods, events, CSS `::part()` theming, CSP & accessibility |
+| [**Server SDK Guide**](./docs/server-sdk.md) | `@craftcha/server/client`, Fetch/Node/Express/Hono adapters, Redis 6.2+ `GETDEL`, interceptors |
+| [**HTTP API & OpenAPI 3.1**](./docs/api-reference.md) | Full REST contract & machine-readable [`docs/openapi.yaml`](./docs/openapi.yaml) |
+| [**Architecture**](./docs/architecture.md) | Monorepo dependency graph, 6-layer backend design, and zero-truth preview protocol |
+| [**Production Security Guide**](./docs/security.md) | Required hardening checklist, protocol limits, and threat model boundaries |
+| [**Integration Examples**](./examples/README.md) | Runnable templates for Vanilla HTML, Node/Express, Next.js App Router, and React |
 
 ---
 
@@ -322,11 +327,11 @@ Craftcha is structured as a modular pnpm monorepo separating pure game/verificat
 
 | Package | Version | License | Path | Description |
 | :--- | :---: | :---: | :--- | :--- |
-| **`@craftcha/core`** | `0.1.0` | MIT | [`packages/core`](./packages/core) | Zero-dependency TS engine: 85 recipes, 112 items, DAG generator, solver, conservation FSM, and risk scorer |
+| **`@craftcha/widget`** | `0.1.0` | MIT | [`packages/widget`](./packages/widget) | Framework-free `<craftcha-widget>` Web Component, JSX types, CSS `::part()` hooks, and standalone IIFE/ESM CDN bundles |
+| **`@craftcha/server`** | `0.1.0` | MIT | [`packages/server`](./packages/server) | 6-layer verification SDK, Hono/Fetch/Node-Express adapters, AEAD envelopes, Redis adapter, and zero-dep `@craftcha/server/client` |
+| **`@craftcha/core`** | `0.1.0` | MIT | [`packages/core`](./packages/core) | Zero-dependency TS engine: 85 recipes, 112 items, DAG generator, solver, conservation FSM, and configurable risk scorer |
 | **`@craftcha/assets-default`** | `0.1.0` | CC0-1.0 | [`packages/assets-default`](./packages/assets-default) | 112 original CC0-1.0 procedural 16×16 pixel icons, pure-JS PNG codec (`fflate`), and `.zip`/`.jar` pack loader |
-| **`@craftcha/server`** | `0.1.0` | MIT | [`packages/server`](./packages/server) | 6-layer pluggable verification SDK, AES-256-GCM envelopes, memory/Redis stores, and Hono route factory |
-| **`@craftcha/widget`** | `0.1.0` | MIT | [`packages/widget`](./packages/widget) | Framework-free `<craftcha-widget>` Shadow DOM Web Component with PC 1:1, touch, and keyboard controls |
-| **`@craftcha/server-standalone`** | `0.1.0` | MIT | [`apps/server-standalone`](./apps/server-standalone) | Production-hardened standalone HTTP server with `Dockerfile` and `docker-compose.yml` |
+| **`@craftcha/server-standalone`** | `0.1.0` | MIT | [`apps/server-standalone`](./apps/server-standalone) | Production-hardened standalone HTTP server with `Dockerfile`, `docker-compose.yml`, healthcheck, and `.env.example` |
 | **`@craftcha/playground`** | `0.1.0` | MIT* | [`apps/playground`](./apps/playground) | Static interactive Playground with Local Engine, Behavioral HUD, Embed Generator, and `.zip` pack loader |
 
 <sub>* Playground source code is MIT; its bundled community mixed texture pack is CC BY-SA 4.0 (plus one CC0-1.0 tripwire hook). See <a href="#license--legal">License &amp; Legal</a>.</sub>
@@ -336,17 +341,19 @@ Craftcha is structured as a modular pnpm monorepo separating pure game/verificat
 
 ```text
 craftcha/
-├── .github/workflows/          # GitHub Pages auto-deploy workflow for Playground
+├── .github/                    # Active CI (Node 18/20/22 + Docker), Release, Pages, Dependabot & Templates
 ├── assets/                     # Adaptive SVG hero banners, logo mark, and live UI previews
-├── docs/                       # Production security guide and reference CI workflow templates
+├── docs/                       # Getting Started, Widget API, Server SDK, OpenAPI 3.1, Architecture & Security
+├── examples/                   # Vanilla HTML (CDN), Node/Express, Next.js App Router, and React templates
 ├── packages/
 │   ├── core/                   # 85 recipes, 112 items, DAG generator, solver, FSM, risk engine
 │   ├── assets-default/         # 112 CC0-1.0 procedural icons + pure-JS PNG codec + .zip loader
-│   ├── server/                 # 6-layer verification SDK, AEAD envelopes, Redis adapter, Hono routes
-│   └── widget/                 # Framework-free <craftcha-widget> Shadow DOM Web Component
-└── apps/
-    ├── server-standalone/      # Deployable Node.js HTTP service + Dockerfile + docker-compose.yml
-    └── playground/             # Interactive static demo, telemetry HUD, and community texture credits
+│   ├── server/                 # 6-layer SDK, Hono/Fetch/Node adapters, AEAD envelopes, zero-dep client
+│   └── widget/                 # <craftcha-widget> Web Component, JSX types & standalone IIFE/ESM bundles
+├── apps/
+│   ├── server-standalone/      # Deployable Node.js HTTP service + Dockerfile + docker-compose.yml + .env.example
+│   └── playground/             # Interactive static demo, telemetry HUD, and community texture credits
+└── scripts/                    # Package export verification, clean build & optional local MC texture helper
 ```
 
 </details>
@@ -356,7 +363,7 @@ craftcha/
 ## API & Configuration Reference
 
 <details>
-<summary><strong><code>&lt;craftcha-widget&gt;</code> Attributes, Methods &amp; Events</strong></summary>
+<summary><strong><code>&lt;craftcha-widget&gt;</code> Attributes, Methods, Events &amp; Theming</strong></summary>
 
 #### HTML Attributes
 
@@ -365,17 +372,22 @@ craftcha/
 | `endpoint` | URL string | — | Verification server base URL (required in `remote` mode) |
 | `mode` | `remote` \| `local` | `remote` | Use HTTP transport or an injected in-browser `CraftchaTransport` |
 | `difficulty` | `easy` \| `medium` \| `hard` | `medium` | Requested difficulty (overridden by server policy in production) |
-| `hint-mode` | `name` \| `recipe_hint` \| `icon_only` | `name` | Target display mode: icon + name, step chain hint, or icon-only |
-| `theme` | `light` \| `dark` | `light` | Classic Light or Obsidian Dark workbench theme |
+| `hint-mode` | `name` \| `recipe_hint` \| `icon_only` | `name` | Target display mode (overridden by server policy in production) |
+| `theme` | `light` \| `dark` \| `auto` | `light` | Classic Light, Obsidian Dark, or OS `prefers-color-scheme` auto theme |
 | `locale` | `en` \| `zh` | `zh`* | UI chrome and item hover tooltip localization (`*` defaults to `zh` unless set to `en`) |
+| `response-name` | Field name | `craftcha-response` | Name of the hidden `<input>` injected into the enclosing `<form>` |
+| `auto-load` | `true` \| `false` | `true` | Set `false` for lazy click-to-start initialization |
 | `target-item` | Craftable item ID | — | Optional recipe override for local testing and demos |
 
-#### Element Methods
+#### Element Properties & Methods
 
+- **Properties**: `response`, `isVerified`, `status`, plus synced properties for all HTML attributes.
+- `widget.getResponse(): string | null` — Return the current verified one-use `passToken`, or `null`.
+- `widget.reset(): Promise<void>` — Clear verification state & hidden form token and load a fresh challenge.
 - `widget.reload(): Promise<void>` — Request a fresh challenge and clear any previously injected token.
+- `widget.execute(): Promise<void>` — Load a challenge if idle/errored, or submit verification when target is crafted.
 - `widget.resetGrid(): Promise<void>` — Return all items on the 3×3 grid back to inventory.
 - `widget.setTransport(transport: CraftchaTransport): void` — Inject a custom or local transport implementation.
-- `widget.submitVerification(): Promise<void>` — Manually trigger verification against the configured transport.
 - `widget.getDebugSnapshot(): WidgetDebugSnapshot` — Return current challenge, interaction state, telemetry, and last verify result.
 
 #### Custom DOM Events (`bubbles: true, composed: true`)
@@ -387,12 +399,16 @@ craftcha/
 | `craftcha:error` | `{ errorCode?, message?, error?, debug? }` | Rejection, challenge expiry, rate limit, or network error |
 | `craftcha:statechange` | `WidgetDebugSnapshot` | Interaction or lifecycle state changed (for local developer HUDs) |
 
+#### CSS Customization
+
+Override `--cc-*` custom properties on `craftcha-widget`, or style Shadow DOM parts via `craftcha-widget::part(root | header | target | workbench | grid | slot | output | inventory | footer | status | overlay | button)`. See [`docs/widget-api.md`](./docs/widget-api.md).
+
 </details>
 
 <details>
 <summary><strong>HTTP API Endpoints (<code>@craftcha/server</code>)</strong></summary>
 
-All `/v1/*` endpoints require `Content-Type: application/json` (empty body allowed for `/challenge`), enforce a `512 KB` body limit, and respond with `Cache-Control: no-store`.
+All `/v1/*` endpoints require `Content-Type: application/json` (empty body allowed for `/challenge`), enforce a `512 KB` body limit, and respond with `Cache-Control: no-store`. See [`docs/api-reference.md`](./docs/api-reference.md) and [`docs/openapi.yaml`](./docs/openapi.yaml).
 
 | Method & Path | Purpose | Key Request Fields | Key Response Fields |
 | :--- | :--- | :--- | :--- |
@@ -401,7 +417,7 @@ All `/v1/*` endpoints require `Content-Type: application/json` (empty body allow
 | `POST /v1/captcha/verify` | Replay & score | `{ challengeId, challengeToken?, inputMode, viewport, actions, telemetry }` | `{ status: "passed", passToken, expiresIn }` · `{ status: "escalate", reason, nextChallenge }` · `{ status: "failed", errorCode, message }` |
 | `POST /v1/captcha/siteverify` | Redeem token (backend) | `{ secret, token, remoteIp? }` | `{ success, challengeTs?, riskScore?, errorCodes }` |
 
-<sub>* In production (`allowClientTuning: false`), the server enforces its own configured `difficulty` and ignores client difficulty/target tuning.</sub>
+<sub>* In production (`allowClientTuning: false`), the server enforces its own configured `difficulty` and `hintMode` and ignores client difficulty/target tuning.</sub>
 
 **Verification Error Codes:** `INVALID_SEQUENCE`, `TARGET_NOT_CRAFTED`, `RISK_REJECTED`, `EXPIRED`, `ALREADY_USED`, `INVALID_TOKEN`, `RATE_LIMITED`.
 
@@ -409,6 +425,8 @@ All `/v1/*` endpoints require `Content-Type: application/json` (empty body allow
 
 <details>
 <summary><strong>Standalone Server Environment Variables (<code>apps/server-standalone</code>)</strong></summary>
+
+See [`apps/server-standalone/.env.example`](./apps/server-standalone/.env.example) for a copy-ready template.
 
 | Variable | Default | Production Requirement | Description |
 | :--- | :--- | :--- | :--- |
@@ -418,6 +436,11 @@ All `/v1/*` endpoints require `Content-Type: application/json` (empty body allow
 | `CRAFTCHA_SECRET` | Dev fallback | **Required (32+ chars)** | Private site secret used by `/v1/captcha/siteverify` |
 | `CRAFTCHA_MODE` | `stateful` | — | `stateful` (server-stored challenge) or `stateless` (AES-256-GCM envelope + spent-ID tracking) |
 | `CRAFTCHA_CHALLENGE_KEY` | Ephemeral (dev) | **Required in `stateless`** | Separate 32-byte random key in unpadded `base64url` format (must differ from `CRAFTCHA_SECRET`) |
+| `CRAFTCHA_DIFFICULTY` | `medium` | `easy` \| `medium` \| `hard` | Authoritative server-side challenge difficulty |
+| `CRAFTCHA_HINT_MODE` | `name` | `name` \| `recipe_hint` \| `icon_only` | Authoritative server-side hint display policy |
+| `CRAFTCHA_CHALLENGE_TTL_MS` | `180000` | `15000`–`900000` | Challenge validity window in milliseconds |
+| `CRAFTCHA_PASS_TOKEN_TTL_MS` | `120000` | `15000`–`600000` | One-use pass token validity window in milliseconds |
+| `CRAFTCHA_TILE_SIZE` | `32` | `16` \| `32` \| `48` \| `64` | Sprite atlas tile size in pixels |
 | `CRAFTCHA_CORS_ORIGIN` | `localhost:5173` (dev) / empty (prod) | Exact origins only | Comma-separated exact origins (`https://app.example.com`); wildcards rejected in production |
 | `CRAFTCHA_TRUSTED_PROXIES` | Empty | Exact literal proxy IPs | Reverse-proxy IPs trusted to overwrite `X-Forwarded-For` with a single client IP |
 | `CRAFTCHA_RATE_LIMIT_MAX` | `60` | `1`–`100000` | Sliding-window max requests per minute per peer address |
@@ -428,7 +451,7 @@ All `/v1/*` endpoints require `Content-Type: application/json` (empty body allow
 
 ### Difficulty & Behavioral Risk Scoring
 
-Challenges scale across three recipe depth tiers, and behavioral risk is scored on a `0–100` scale segmented by `inputMode` (`mouse` / `touch` / `keyboard`). The server validates the challenge, crafting sequence, and activation evidence first; mouse, touch, and keyboard interactions are evaluated separately, and fast completion alone is never grounds for rejection.
+Challenges scale across three recipe depth tiers, and behavioral risk is scored on a `0–100` scale segmented by `inputMode` (`mouse` / `touch` / `keyboard`). The server validates the challenge, crafting sequence, and activation evidence first; mouse, touch, and keyboard interactions are evaluated separately, and fast completion alone is never grounds for rejection. Decision thresholds are customizable via `riskThresholds`.
 
 | Difficulty | Crafting Depth | Distractor Items |
 | :--- | :---: | :---: |
@@ -436,7 +459,7 @@ Challenges scale across three recipe depth tiers, and behavioral risk is scored 
 | **`medium`** | 2–3 steps | 1 |
 | **`hard`** | 3–5 steps | 2–3 |
 
-| Risk Score | Decision (After Earlier Checks Pass) |
+| Risk Score (Default) | Decision (After Earlier Checks Pass) |
 | :--- | :--- |
 | **`0–35`** | **Pass** — Issues a one-use 256-bit opaque `passToken`. |
 | **`36–69`** | **Escalate (once)** — Issues one harder challenge. A second result in this range is rejected rather than escalated again. |
@@ -447,12 +470,12 @@ Challenges scale across three recipe depth tiers, and behavioral risk is scored 
 ## Production Security
 
 > [!IMPORTANT]
-> Read the full [**Production Security & Deployment Guide (`docs/security.md`)**](./docs/security.md) before exposing Craftcha to public traffic.
+> Read the full [**Production Security & Deployment Guide (`docs/security.md`)**](./docs/security.md) and [**Security Policy (`SECURITY.md`)**](./SECURITY.md) before exposing Craftcha to public traffic.
 
 Key production requirements:
 
 - **Protect all secrets:** Generate private 32+ character `CRAFTCHA_SECRET` and (for stateless mode) an independent 32-byte `base64url` `CRAFTCHA_CHALLENGE_KEY`. Never expose secrets to browsers or commit them to source control.
-- **Redeem server-side only:** Always verify and consume `craftcha-response` via `POST /v1/captcha/siteverify` from your business backend over HTTPS.
+- **Redeem server-side only:** Always verify and consume `craftcha-response` via `POST /v1/captcha/siteverify` (or `@craftcha/server/client`) from your business backend over HTTPS.
 - **Scale with atomic shared state:** `apps/server-standalone` defaults to in-process memory state; multi-instance deployments should embed `@craftcha/server` with `RedisCacheAdapter` (requiring real atomic `GETDEL` and `SET NX PX`) and shared/edge rate limiting.
 - **Configure exact CORS & proxy trust:** Specify exact origins in `CRAFTCHA_CORS_ORIGIN` and list only exact reverse-proxy IPs in `CRAFTCHA_TRUSTED_PROXIES` whose proxy overwrites `X-Forwarded-For` with a single IP.
 - **Respect security boundaries:** A consistent client-reported input stream is **not proof of human identity** and does not replace authorization, abuse limits, or accessibility fallbacks. Never log request bodies, challenge envelopes, pass tokens, site secrets, or raw interaction traces.
@@ -465,25 +488,27 @@ Key production requirements:
 
 ```bash
 pnpm install            # Install all workspace dependencies
-pnpm build              # Build all packages, standalone server, and Playground
-pnpm typecheck          # Run TypeScript type checking across all workspaces
+pnpm verify             # Build all packages & apps + typecheck + full test suite + package export verification
+pnpm build              # Build all packages (including widget CDN bundles), standalone server, and Playground
+pnpm typecheck          # Build package declarations and typecheck every workspace
 pnpm test               # Run the full Vitest suite (core, assets, widget, server, apps)
-pnpm generate:assets    # Regenerate CC0-1.0 procedural icon assets
+pnpm check:packages     # Validate npm manifests, exports, CDN bundles, zero-dep client & recipe-leak guard
+pnpm clean              # Remove all dist/ build artifacts
 pnpm dev:server         # Run standalone server on http://127.0.0.1:8787
 pnpm dev:playground     # Run interactive Playground on http://localhost:5173
 ```
 
 ### Contributing
 
-Contributions — from new recipes, accessibility improvements, and storage adapters to documentation and security hardening — are welcome.
+Contributions — from new recipes, framework adapters, and accessibility improvements to documentation and security hardening — are welcome! Please review [**CONTRIBUTING.md**](./CONTRIBUTING.md), [**CODE_OF_CONDUCT.md**](./CODE_OF_CONDUCT.md), and [**CHANGELOG.md**](./CHANGELOG.md).
 
 1. Fork the repository and create a topic branch (`feat/...` or `fix/...`).
 2. Keep changes focused and preserve asset licensing boundaries (original **CC0-1.0** icons only in `@craftcha/assets-default`; never commit proprietary Minecraft assets).
 3. Verify your changes locally before opening a pull request:
    ```bash
-   pnpm typecheck && pnpm test && pnpm build
+   pnpm clean && pnpm verify
    ```
-4. For security-sensitive findings, please report them privately to the maintainers rather than opening a public issue with exploit details.
+4. For security-sensitive findings, report privately via [GitHub Security Advisories](https://github.com/newstarbar/craftcha/security/advisories/new) (see [`SECURITY.md`](./SECURITY.md)).
 
 ---
 
@@ -494,7 +519,7 @@ Contributions — from new recipes, accessibility improvements, and storage adap
 | Component | License | Details |
 | :--- | :---: | :--- |
 | **Source Code & SDKs** (`core`, `server`, `widget`, `apps`) | **MIT** | [`LICENSE`](./LICENSE) |
-| **Default Procedural Pixel Icons** (`@craftcha/assets-default`) | **CC0-1.0** | 112 original 16×16 procedural icons |
+| **Default Procedural Pixel Icons** (`@craftcha/assets-default`) | **CC0-1.0** | 112 original 16×16 procedural icons ([`packages/assets-default/LICENSE`](./packages/assets-default/LICENSE)) |
 | **Playground Community Mixed Pack** (`apps/playground`) | **CC BY-SA 4.0** / **CC0-1.0** | REFI Textures (57), Bauniclonia (29), FamiliarCraft (25) under [CC BY-SA 4.0](./apps/playground/public/community-textures-CC-BY-SA-4.0.txt); 1 original tripwire hook under CC0-1.0. See [Texture Credits](./apps/playground/public/community-texture-credits.html) & [Per-Item Provenance](./apps/playground/public/community-texture-credits.json). |
 
 ### Non-Affiliation Disclaimer
@@ -514,7 +539,9 @@ Craftcha is an independent open-source project released under the [**MIT License
   <sub>
     Crafted with care ·
     <a href="https://newstarbar.github.io/craftcha/">Live Playground</a> ·
-    <a href="./docs/security.md">Security Guide</a> ·
+    <a href="./docs/getting-started.md">Docs</a> ·
+    <a href="./docs/security.md">Security</a> ·
+    <a href="./CONTRIBUTING.md">Contributing</a> ·
     <a href="./README.zh-CN.md">简体中文</a> ·
     <a href="./LICENSE">MIT License</a> ·
     <a href="#readme-top">Back to top ↑</a>

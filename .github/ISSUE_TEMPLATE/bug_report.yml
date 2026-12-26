@@ -1,0 +1,59 @@
+name: Bug Report
+description: Report a reproducible bug in Craftcha packages, standalone server, or Playground
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! For security vulnerabilities, please **do not** open a public issue — use [GitHub Security Advisories](https://github.com/newstarbar/craftcha/security/advisories/new) instead.
+
+  - type: dropdown
+    id: package
+    attributes:
+      label: Affected Package / App
+      options:
+        - "@craftcha/widget"
+        - "@craftcha/server"
+        - "@craftcha/core"
+        - "@craftcha/assets-default"
+        - "apps/server-standalone (Docker / Node)"
+        - "apps/playground"
+        - "Documentation / Examples"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      description: Clear and concise description of what happened.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Configure `<craftcha-widget ...>` with ...
+        2. Perform crafting action ...
+        3. Observe error ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Version, Node.js / runtime, browser, and OS.
+      placeholder: "Craftcha 0.1.0, Node 20.18, Chrome 132, macOS 15"
+    validations:
+      required: true

@@ -9,10 +9,18 @@ import type {
   TelemetryPayload,
 } from '../types/index.js';
 
+export interface RiskThresholds {
+  /** Maximum score (inclusive) to pass directly. Defaults to 35. */
+  readonly passMax?: number;
+  /** Maximum score (inclusive) to escalate before rejecting. Defaults to 69. */
+  readonly escalateMax?: number;
+}
+
 export interface RiskEvaluationInput {
   readonly inputMode: InputMode;
   readonly actions: readonly CraftAction[];
   readonly telemetry: TelemetryPayload;
+  readonly thresholds?: RiskThresholds;
 }
 
 function mean(values: readonly number[]): number {
@@ -231,7 +239,15 @@ export function evaluateRisk(input: RiskEvaluationInput): RiskReport {
   signals.push(...evaluateTimingCadence(telemetry.firstInteractMs, actions, telemetry.slotHits));
 
   const riskScore = Math.max(0, Math.min(100, Math.round(signals.reduce((acc, s) => acc + s.score, 0))));
-  const decision: RiskDecision = riskScore <= 35 ? 'pass' : riskScore <= 69 ? 'escalate' : 'reject';
+  const passMax =
+    typeof input.thresholds?.passMax === 'number' && Number.isFinite(input.thresholds.passMax)
+      ? Math.max(0, Math.min(100, input.thresholds.passMax))
+      : 35;
+  const escalateMax =
+    typeof input.thresholds?.escalateMax === 'number' && Number.isFinite(input.thresholds.escalateMax)
+      ? Math.max(passMax, Math.min(100, input.thresholds.escalateMax))
+      : Math.max(passMax, 69);
+  const decision: RiskDecision = riskScore <= passMax ? 'pass' : riskScore <= escalateMax ? 'escalate' : 'reject';
 
   return { riskScore, decision, signals, inputMode };
 }

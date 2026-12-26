@@ -4,17 +4,39 @@
   "version": "0.1.0",
   "description": "Open-source Minecraft-style multi-step crafting table CAPTCHA",
   "license": "MIT",
+  "author": "Craftcha Contributors",
+  "homepage": "https://newstarbar.github.io/craftcha/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/newstarbar/craftcha.git"
+  },
+  "bugs": {
+    "url": "https://github.com/newstarbar/craftcha/issues"
+  },
+  "keywords": [
+    "captcha",
+    "minecraft",
+    "crafting-table",
+    "bot-protection",
+    "web-component",
+    "typescript",
+    "security",
+    "self-hosted"
+  ],
   "packageManager": "pnpm@9.15.9",
   "engines": {
     "node": ">=18.0.0"
   },
   "scripts": {
+    "clean": "node scripts/clean.mjs",
     "generate:assets": "pnpm --filter @craftcha/assets-default generate",
-    "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
-    "fetch:mc-assets": "node scripts/fetch-mc-assets.mjs",
     "build:packages": "pnpm --filter @craftcha/core build && pnpm --filter @craftcha/assets-default build && pnpm --filter @craftcha/server build && pnpm --filter @craftcha/widget build",
     "build": "pnpm build:packages && pnpm --filter @craftcha/server-standalone build && pnpm --filter @craftcha/playground build",
+    "typecheck": "pnpm build:packages && pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "check:packages": "node scripts/verify-packages.mjs",
+    "verify": "pnpm build && pnpm -r typecheck && pnpm test && pnpm check:packages",
+    "fetch:mc-assets": "node scripts/fetch-mc-assets.mjs",
     "dev:server": "node scripts/fetch-mc-assets.mjs --optional && pnpm build:packages && pnpm --filter @craftcha/server-standalone dev",
     "dev:playground": "pnpm build:packages && pnpm --filter @craftcha/playground dev"
   },

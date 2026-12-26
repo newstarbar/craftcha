@@ -51,6 +51,9 @@ importers:
       '@craftcha/assets-default':
         specifier: workspace:*
         version: link:../../packages/assets-default
+      '@craftcha/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@craftcha/server':
         specifier: workspace:*
         version: link:../../packages/server
@@ -127,6 +130,9 @@ importers:
         specifier: workspace:*
         version: link:../core
     devDependencies:
+      esbuild:
+        specifier: ^0.25.12
+        version: 0.25.12
       typescript:
         specifier: ^5.7.2
         version: 5.9.3

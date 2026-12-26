@@ -12,6 +12,13 @@ export const WIDGET_STYLES = /* css */ `
   --cc-slot-bg: #3b3e45; --cc-slot-hover: rgba(255, 255, 255, 0.22); --cc-slot-hi: #585c66; --cc-slot-lo: #1e2024;
   --cc-text: #eceef2; --cc-muted: #9ca3af; --cc-card-bg: #222428; --cc-btn-bg: #3b3e45; --cc-btn-hover: #4b4f58;
 }
+@media (prefers-color-scheme: dark) {
+  :host([theme="auto"]) {
+    --cc-panel-bg: #2b2d31; --cc-panel-border-hi: #4a4e57; --cc-panel-border-lo: #16171a;
+    --cc-slot-bg: #3b3e45; --cc-slot-hover: rgba(255, 255, 255, 0.22); --cc-slot-hi: #585c66; --cc-slot-lo: #1e2024;
+    --cc-text: #eceef2; --cc-muted: #9ca3af; --cc-card-bg: #222428; --cc-btn-bg: #3b3e45; --cc-btn-hover: #4b4f58;
+  }
+}
 .cc-root {
   width: 100%; max-width: 420px; box-sizing: border-box;
   background: var(--cc-panel-bg, #c6c6c6); border: 3px solid #1b1b1b;
@@ -349,4 +356,45 @@ export const WIDGET_STYLES = /* css */ `
   will-change: transform;
 }
 .cc-mc-tooltip.hidden { display: none; }
+
+@media (prefers-color-scheme: dark) {
+  :host([theme="auto"]) .cc-status.passed,
+  :host([theme="auto"]) .cc-overlay.passed .cc-overlay-title { color: #4ade80; }
+  :host([theme="auto"]) .cc-status.error,
+  :host([theme="auto"]) .cc-overlay.error .cc-overlay-title { color: #f87171; }
+  :host([theme="auto"]) .cc-status.escalated,
+  :host([theme="auto"]) .cc-overlay.escalated .cc-overlay-title,
+  :host([theme="auto"]) .cc-slow-hint { color: #fbbf24; }
+  :host([theme="auto"]) .cc-overlay { background: rgba(34, 36, 40, 0.92); }
+  :host([theme="auto"]) .cc-overlay-card {
+    background: #2b2d31;
+    border-color: #111214;
+    box-shadow: inset 2px 2px 0 rgba(255,255,255,0.08), inset -2px -2px 0 rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.45);
+  }
+  :host([theme="auto"]) .cc-pixel-loader span { background: #9ca3af; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-root.cc-shake,
+  .cc-root.cc-enter .cc-workbench,
+  .cc-root.cc-enter .cc-inventory,
+  .cc-slot.cc-skeleton,
+  .cc-overlay,
+  .cc-overlay-card,
+  .cc-pixel-loader span,
+  .cc-check-path,
+  .cc-cross-path-1,
+  .cc-cross-path-2,
+  .cc-escalate-svg,
+  .cc-sparkle,
+  .cc-progress-bar {
+    animation: none !important;
+    transition: none !important;
+  }
+  .cc-check-path,
+  .cc-cross-path-1,
+  .cc-cross-path-2 {
+    stroke-dashoffset: 0;
+  }
+}
 `;

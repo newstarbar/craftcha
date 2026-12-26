@@ -1,23 +1,68 @@
 {
   "name": "@craftcha/widget",
   "version": "0.1.0",
-  "description": "Framework-free Web Component (<craftcha-widget>) with Shadow DOM for Craftcha",
+  "description": "Framework-free Web Component (<craftcha-widget>) with Shadow DOM, CDN browser bundles, and TypeScript/JSX support for Craftcha",
   "license": "MIT",
+  "author": "Craftcha Contributors",
+  "homepage": "https://newstarbar.github.io/craftcha/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/newstarbar/craftcha.git",
+    "directory": "packages/widget"
+  },
+  "bugs": {
+    "url": "https://github.com/newstarbar/craftcha/issues"
+  },
+  "keywords": [
+    "craftcha",
+    "captcha",
+    "web-component",
+    "custom-element",
+    "shadow-dom",
+    "minecraft",
+    "widget",
+    "anti-bot"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "type": "module",
+  "sideEffects": [
+    "./dist/index.js",
+    "./dist/craftcha-widget.iife.js",
+    "./dist/craftcha-widget.esm.js"
+  ],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "unpkg": "./dist/craftcha-widget.iife.js",
+  "jsdelivr": "./dist/craftcha-widget.iife.js",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./element": {
+      "types": "./dist/element.d.ts",
+      "import": "./dist/element.js"
+    },
+    "./jsx": {
+      "types": "./dist/jsx.d.ts",
+      "import": "./dist/jsx.js"
+    },
+    "./browser": "./dist/craftcha-widget.esm.js",
+    "./iife": "./dist/craftcha-widget.iife.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node scripts/bundle.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },
@@ -25,6 +70,7 @@
     "@craftcha/core": "workspace:*"
   },
   "devDependencies": {
+    "esbuild": "^0.25.12",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8"
   }

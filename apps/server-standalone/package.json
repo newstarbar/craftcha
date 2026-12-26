@@ -1,5 +1,6 @@
 {
   "name": "@craftcha/server-standalone",
+  "private": true,
   "version": "0.1.0",
   "description": "Standalone deployable HTTP server for Craftcha (Hono + Node.js)",
   "license": "MIT",
@@ -13,6 +14,7 @@
   },
   "dependencies": {
     "@craftcha/assets-default": "workspace:*",
+    "@craftcha/core": "workspace:*",
     "@craftcha/server": "workspace:*",
     "@hono/node-server": "^1.13.7",
     "hono": "^4.6.14"

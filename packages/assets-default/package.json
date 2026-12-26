@@ -1,9 +1,35 @@
 {
   "name": "@craftcha/assets-default",
   "version": "0.1.0",
-  "description": "Original CC0 16x16 procedural pixel art icon pack and Minecraft .zip Resource Pack loader for Craftcha",
+  "description": "Original CC0-1.0 16x16 procedural pixel art icon pack, pure-JS PNG codec, and Minecraft .zip/.jar Resource Pack loader for Craftcha",
   "license": "CC0-1.0",
+  "author": "Craftcha Contributors",
+  "homepage": "https://newstarbar.github.io/craftcha/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/newstarbar/craftcha.git",
+    "directory": "packages/assets-default"
+  },
+  "bugs": {
+    "url": "https://github.com/newstarbar/craftcha/issues"
+  },
+  "keywords": [
+    "craftcha",
+    "captcha",
+    "pixel-art",
+    "cc0",
+    "resource-pack",
+    "png",
+    "minecraft"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "type": "module",
+  "sideEffects": false,
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -15,7 +41,9 @@
   },
   "files": [
     "dist",
-    "generated"
+    "generated",
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "generate": "tsx scripts/generate.ts",

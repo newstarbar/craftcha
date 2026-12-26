@@ -1,0 +1,40 @@
+name: Feature Request
+description: Propose a new plugin capability, framework adapter, recipe, or UX improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - "Widget UI / Interaction / Accessibility"
+        - "Server SDK / Framework Adapters"
+        - "Core Engine / Recipes / Risk Scoring"
+        - "Assets / Resource Pack Loader"
+        - "Standalone Server / Docker / Deployment"
+        - "Documentation / Examples"
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement / Use Case
+      description: Describe the integration problem or user experience gap you want to solve.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution / API
+      description: Share an example snippet, API signature, or behavior you envision.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Optional workarounds or alternative approaches you considered.

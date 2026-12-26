@@ -1,5 +1,6 @@
 {
   "name": "@craftcha/playground",
+  "private": true,
   "version": "0.1.0",
   "description": "Interactive Playground & Developer HUD for Craftcha (GitHub Pages ready)",
   "license": "MIT",

@@ -3,7 +3,33 @@
   "version": "0.1.0",
   "description": "Zero-dependency TypeScript core engine for Craftcha: recipes, DAG challenge generator, deterministic FSM, and behavioral risk scorer",
   "license": "MIT",
+  "author": "Craftcha Contributors",
+  "homepage": "https://newstarbar.github.io/craftcha/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/newstarbar/craftcha.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/newstarbar/craftcha/issues"
+  },
+  "keywords": [
+    "craftcha",
+    "captcha",
+    "minecraft",
+    "crafting",
+    "fsm",
+    "risk-scoring",
+    "typescript"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "type": "module",
+  "sideEffects": false,
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -14,7 +40,9 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",

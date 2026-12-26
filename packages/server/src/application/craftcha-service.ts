@@ -3,6 +3,8 @@ import type {
   ChallengeResponse,
   Difficulty,
   GeneratedChallengePlan,
+  HintMode,
+  RiskThresholds,
   SiteVerifyRequest,
   SiteVerifyResponse,
   VerifyRequest,
@@ -25,6 +27,12 @@ export interface CraftchaServiceConfig {
   readonly secret: string;
   readonly allowClientTuning?: boolean;
   readonly difficulty?: Difficulty;
+  /** Server-owned default hint mode when client tuning is disabled (defaults to 'name'). */
+  readonly hintMode?: HintMode;
+  /** Default locale when client does not specify one (defaults to 'zh'). */
+  readonly locale?: 'en' | 'zh';
+  /** Optional custom behavioral risk thresholds (defaults to passMax: 35, escalateMax: 69). */
+  readonly riskThresholds?: RiskThresholds;
   readonly challengeKey?: string;
   readonly mode?: 'stateful' | 'stateless';
   readonly cache?: CacheAdapter;
@@ -45,6 +53,8 @@ export class CraftchaService {
   private readonly secret: string;
   private readonly allowClientTuning: boolean;
   private readonly difficulty: Difficulty;
+  private readonly hintMode: HintMode;
+  private readonly defaultLocale?: 'en' | 'zh';
   private readonly mode: 'stateful' | 'stateless';
   private readonly cache: CacheAdapter;
   private resourcePack: ResourcePackProvider;
@@ -61,6 +71,8 @@ export class CraftchaService {
     this.secret = config.secret;
     this.allowClientTuning = config.allowClientTuning ?? config.debug ?? false;
     this.difficulty = config.difficulty ?? 'medium';
+    this.hintMode = config.hintMode ?? 'name';
+    this.defaultLocale = config.locale;
     this.mode = config.mode ?? 'stateful';
     this.cache = config.cache ?? new MemoryCacheAdapter();
     this.resourcePack = config.resourcePack ?? new DefaultPackProvider();
@@ -72,7 +84,7 @@ export class CraftchaService {
       if (!this.cache.markSpentId) throw new Error('Stateless mode requires an atomic replay store.');
       this.envelope = new ChallengeEnvelope(config.challengeKey);
     }
-    this.validator = new ChallengeValidator();
+    this.validator = new ChallengeValidator({ riskThresholds: config.riskThresholds });
     this.generator = new ChallengeGenerator({
       ttlMs: config.challengeTtlMs ?? 180_000,
       tileSize: config.tileSize ?? 32,
@@ -88,7 +100,14 @@ export class CraftchaService {
 
   public async createChallenge(req: ChallengeRequest = {}, ctx: RequestContext = {}): Promise<ChallengeResponse> {
     if (!validChallenge(req)) throw new TypeError('Invalid challenge request.');
-    const options = this.allowClientTuning ? req : { locale: req.locale, difficulty: this.difficulty };
+    const locale = req.locale ?? this.defaultLocale;
+    const options: ChallengeRequest = this.allowClientTuning
+      ? { ...req, ...(locale ? { locale } : {}) }
+      : {
+          difficulty: this.difficulty,
+          hintMode: this.hintMode,
+          ...(locale ? { locale } : {}),
+        };
     return this.issue(options, ctx, 0);
   }
 
@@ -144,7 +163,15 @@ export class CraftchaService {
         ...(this.debug && outcome.risk ? { debug: { risk: outcome.risk } } : {}),
       };
     } else if (outcome.kind === 'escalate') {
-      const nextChallenge = await this.issue({ difficulty: nextDifficulty(record.difficulty) }, ctx, record.escalationLevel + 1);
+      const nextChallenge = await this.issue(
+        {
+          difficulty: nextDifficulty(record.difficulty),
+          hintMode: this.hintMode,
+          ...(this.defaultLocale ? { locale: this.defaultLocale } : {}),
+        },
+        ctx,
+        record.escalationLevel + 1
+      );
       response = {
         status: 'escalate',
         reason: 'risk_elevated',

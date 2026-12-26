@@ -41,6 +41,7 @@ export interface PlaygroundDict {
   labelTheme: string;
   optThemeLight: string;
   optThemeDark: string;
+  optThemeAuto: string;
   labelLocale: string;
   labelTargetItem: string;
   optTargetRandom: string;
@@ -144,6 +145,7 @@ export const PLAYGROUND_I18N: Record<PlaygroundLocale, PlaygroundDict> = {
     labelTheme: '组件主题',
     optThemeLight: '经典浅色',
     optThemeDark: '黑曜石深色',
+    optThemeAuto: '跟随系统（Auto）',
     labelLocale: '界面语言',
     labelTargetItem: '指定目标物品（测试）',
     optTargetRandom: '随机（按难度自动出题）',
@@ -246,6 +248,7 @@ export const PLAYGROUND_I18N: Record<PlaygroundLocale, PlaygroundDict> = {
     labelTheme: 'Widget Theme',
     optThemeLight: 'Classic Light',
     optThemeDark: 'Obsidian Dark',
+    optThemeAuto: 'System Auto',
     labelLocale: 'Language',
     labelTargetItem: 'Target Item (Test)',
     optTargetRandom: 'Random (By Difficulty)',

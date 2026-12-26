@@ -18,34 +18,112 @@ import { WIDGET_STYLES } from './styles.js';
 import { TelemetryCollector } from './telemetry.js';
 
 export type DeviceMode = 'desktop' | 'mobile';
+export type CraftchaTheme = 'light' | 'dark' | 'auto';
+export type CraftchaMode = 'remote' | 'local';
+export type CraftchaLocale = 'en' | 'zh';
+export type CraftchaWidgetStatus = 'idle' | 'loading' | 'verifying' | 'passed' | 'error' | 'escalated';
+
+export interface CraftchaVerifiedDetail {
+  readonly passToken: string;
+  readonly expiresIn: number;
+  readonly debug?: Extract<VerifyResponse, { status: 'passed' }>['debug'];
+}
+
+export interface CraftchaEscalatedDetail {
+  readonly reason: 'risk_elevated';
+  readonly nextChallenge: ChallengeResponse;
+  readonly debug?: Extract<VerifyResponse, { status: 'escalate' }>['debug'];
+}
+
+export interface CraftchaErrorDetail {
+  readonly error?: string;
+  readonly errorCode?: Extract<VerifyResponse, { status: 'failed' }>['errorCode'];
+  readonly message?: string;
+  readonly debug?: Extract<VerifyResponse, { status: 'failed' }>['debug'];
+}
+
+export interface CraftchaWidgetEventMap {
+  'craftcha:verified': CustomEvent<CraftchaVerifiedDetail>;
+  'craftcha:escalated': CustomEvent<CraftchaEscalatedDetail>;
+  'craftcha:error': CustomEvent<CraftchaErrorDetail>;
+  'craftcha:statechange': CustomEvent<WidgetDebugSnapshot>;
+}
+
+export interface CraftchaWidgetAttributes {
+  endpoint?: string;
+  mode?: CraftchaMode;
+  difficulty?: Difficulty;
+  'hint-mode'?: HintMode;
+  theme?: CraftchaTheme;
+  locale?: CraftchaLocale;
+  'target-item'?: string;
+  'response-name'?: string;
+  'auto-load'?: 'true' | 'false' | '';
+}
 
 export interface CraftchaTransport {
   createChallenge(req: ChallengeRequest): Promise<ChallengeResponse>;
   verify(req: VerifyRequest): Promise<VerifyResponse>;
 }
 
+export interface HttpCraftchaTransportOptions {
+  /** Additional HTTP headers to include on challenge and verify requests. */
+  readonly headers?: Readonly<Record<string, string>>;
+  /** Fetch credentials policy (e.g. 'same-origin' or 'include'). */
+  readonly credentials?: RequestCredentials;
+  /** Request timeout in milliseconds. Defaults to 15_000 (15s). */
+  readonly timeoutMs?: number;
+  /** Optional custom fetch implementation. */
+  readonly fetch?: typeof fetch;
+}
+
 export class HttpCraftchaTransport implements CraftchaTransport {
-  constructor(private readonly endpoint: string) {}
+  private readonly options: HttpCraftchaTransportOptions;
+
+  constructor(private readonly endpoint: string, options: HttpCraftchaTransportOptions = {}) {
+    this.options = options;
+  }
+
   private url(path: string): string {
     return `${this.endpoint.replace(/\/+$/, '')}${path}`;
   }
-  public async createChallenge(req: ChallengeRequest): Promise<ChallengeResponse> {
-    const res = await fetch(this.url('/v1/captcha/challenge'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req),
-    });
-    if (!res.ok) throw new Error(`Challenge request failed (${res.status})`);
-    return (await res.json()) as ChallengeResponse;
+
+  private async postJson<T>(path: string, body: unknown, allow429 = false): Promise<T> {
+    const fetchImpl = this.options.fetch ?? globalThis.fetch;
+    const timeoutMs = this.options.timeoutMs ?? 15_000;
+    const controller = typeof AbortController !== 'undefined' && timeoutMs > 0 ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+      const res = await fetchImpl(this.url(path), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...this.options.headers,
+        },
+        ...(this.options.credentials ? { credentials: this.options.credentials } : {}),
+        body: JSON.stringify(body),
+        ...(controller ? { signal: controller.signal } : {}),
+      });
+      if (!res.ok && !(allow429 && res.status === 429)) {
+        throw new Error(`Craftcha request to ${path} failed (${res.status})`);
+      }
+      return (await res.json()) as T;
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') {
+        throw new Error(`Craftcha request timed out after ${timeoutMs}ms`);
+      }
+      throw err;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
   }
-  public async verify(req: VerifyRequest): Promise<VerifyResponse> {
-    const res = await fetch(this.url('/v1/captcha/verify'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req),
-    });
-    if (!res.ok && res.status !== 429) throw new Error(`Verify request failed (${res.status})`);
-    return (await res.json()) as VerifyResponse;
+
+  public createChallenge(req: ChallengeRequest): Promise<ChallengeResponse> {
+    return this.postJson<ChallengeResponse>('/v1/captcha/challenge', req);
+  }
+
+  public verify(req: VerifyRequest): Promise<VerifyResponse> {
+    return this.postJson<VerifyResponse>('/v1/captcha/verify', req, true);
   }
 }
 
@@ -75,7 +153,17 @@ function detectInitialDeviceMode(): DeviceMode {
 }
 
 export class CraftchaWidgetElement extends BaseHTMLElement {
-  public static observedAttributes = ['endpoint', 'difficulty', 'hint-mode', 'locale', 'theme', 'mode', 'target-item'];
+  public static observedAttributes = [
+    'endpoint',
+    'difficulty',
+    'hint-mode',
+    'locale',
+    'theme',
+    'mode',
+    'target-item',
+    'response-name',
+    'auto-load',
+  ];
 
   private readonly shadow: ShadowRoot;
   private readonly telemetry = new TelemetryCollector();
@@ -83,10 +171,12 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
   private challenge: ChallengeResponse | null = null;
   private localTransport: CraftchaTransport | null = null;
   private lastVerifyResponse: VerifyResponse | null = null;
-  private statusKind: 'idle' | 'loading' | 'verifying' | 'passed' | 'error' | 'escalated' = 'idle';
+  private passToken: string | null = null;
+  private statusKind: CraftchaWidgetStatus = 'idle';
   private statusText = 'Craft the target item to verify';
   private showHint = false;
   private hiddenInput: HTMLInputElement | null = null;
+  private boundForm: HTMLFormElement | null = null;
 
   private isSlowLoading = false;
   private showEscalateOverlay = false;
@@ -110,6 +200,14 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
 
   private lastLeftClickSlot: SlotRef | null = null;
   private lastLeftClickAt = 0;
+
+  private readonly onFormReset = (): void => {
+    this.passToken = null;
+    this.clearFormInput();
+    if (this.isConnected && (this.localTransport || this.getAttribute('endpoint'))) {
+      void this.reload();
+    }
+  };
 
   private readonly onWindowPointerMove = (ev: PointerEvent): void => {
     this.cursorX = ev.clientX;
@@ -189,28 +287,123 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
     this.shadow = this.attachShadow({ mode: 'open' });
   }
 
+  // ─── Standard Web Component Properties ───────────────────────────────────
+  public get endpoint(): string { return this.getAttribute('endpoint') ?? ''; }
+  public set endpoint(value: string) { if (value) this.setAttribute('endpoint', value); else this.removeAttribute('endpoint'); }
+
+  public get mode(): CraftchaMode { return this.getAttribute('mode') === 'local' ? 'local' : 'remote'; }
+  public set mode(value: CraftchaMode) { this.setAttribute('mode', value); }
+
+  public get difficulty(): Difficulty {
+    const val = this.getAttribute('difficulty');
+    return val === 'easy' || val === 'hard' ? val : 'medium';
+  }
+  public set difficulty(value: Difficulty) { this.setAttribute('difficulty', value); }
+
+  public get hintMode(): HintMode {
+    const val = this.getAttribute('hint-mode');
+    return val === 'icon_only' || val === 'recipe_hint' ? val : 'name';
+  }
+  public set hintMode(value: HintMode) { this.setAttribute('hint-mode', value); }
+
+  public get theme(): CraftchaTheme {
+    const val = this.getAttribute('theme');
+    return val === 'dark' || val === 'auto' ? val : 'light';
+  }
+  public set theme(value: CraftchaTheme) { this.setAttribute('theme', value); }
+
+  public get locale(): CraftchaLocale { return this.getAttribute('locale') === 'en' ? 'en' : 'zh'; }
+  public set locale(value: CraftchaLocale) { this.setAttribute('locale', value); }
+
+  public get targetItem(): string { return this.getAttribute('target-item') ?? ''; }
+  public set targetItem(value: string) { if (value) this.setAttribute('target-item', value); else this.removeAttribute('target-item'); }
+
+  public get responseName(): string { return this.getAttribute('response-name')?.trim() || 'craftcha-response'; }
+  public set responseName(value: string) { if (value.trim()) this.setAttribute('response-name', value.trim()); else this.removeAttribute('response-name'); }
+
+  public get autoLoad(): boolean { return this.getAttribute('auto-load') !== 'false'; }
+  public set autoLoad(value: boolean) { this.setAttribute('auto-load', value ? 'true' : 'false'); }
+
+  /** Current verified one-use pass token, or `null` if not verified. */
+  public get response(): string | null { return this.passToken; }
+  /** Whether the current challenge has been verified and a pass token is ready. */
+  public get isVerified(): boolean { return this.statusKind === 'passed' && this.passToken !== null; }
+  /** Current widget lifecycle status. */
+  public get status(): CraftchaWidgetStatus { return this.statusKind; }
+
+  /** Returns the current verified one-use pass token, or `null` if unverified. */
+  public getResponse(): string | null { return this.passToken; }
+
+  /** Resets verification state, clears the hidden form input, and loads a fresh challenge. */
+  public async reset(): Promise<void> {
+    this.passToken = null;
+    this.clearFormInput();
+    await this.reload();
+  }
+
+  /** Programmatically initiates a challenge load, or submits verification if the target is already crafted. */
+  public async execute(): Promise<void> {
+    if (!this.challenge || this.statusKind === 'error') {
+      await this.reload();
+      return;
+    }
+    if (this.controller?.isTargetCrafted() && this.statusKind !== 'passed') {
+      await this.submitVerification();
+    }
+  }
+
   public connectedCallback(): void {
     if (typeof window !== 'undefined') {
       window.addEventListener('pointermove', this.onWindowPointerMove, { passive: true });
       window.addEventListener('pointerup', this.onWindowPointerUp);
       window.addEventListener('keydown', this.onWindowKeyDown);
     }
+    this.bindEnclosingForm();
+    const shouldAutoLoad = this.autoLoad;
     if (!this.challenge) {
-      this.statusKind = 'loading';
-      this.statusText = this.getAttribute('locale') === 'en' ? 'Loading crafting challenge...' : '正在加载合成题目...';
-      this.startSlowLoadWatch();
+      if (shouldAutoLoad) {
+        this.statusKind = 'loading';
+        this.statusText = this.getAttribute('locale') === 'en' ? 'Loading crafting challenge...' : '正在加载合成题目...';
+        this.startSlowLoadWatch();
+      } else {
+        this.statusKind = 'idle';
+        this.statusText = this.getAttribute('locale') === 'en' ? 'Click Start to begin verification' : '点击开始人机验证';
+      }
     }
     this.render();
-    if (this.getAttribute('mode') !== 'local' && this.getAttribute('endpoint')) void this.reload();
-    else if (this.localTransport && !this.challenge) void this.reload();
+    if (shouldAutoLoad) {
+      if (this.getAttribute('mode') !== 'local' && this.getAttribute('endpoint')) void this.reload();
+      else if (this.localTransport && !this.challenge) void this.reload();
+    }
   }
 
   public disconnectedCallback(): void {
     this.clearTimers();
+    this.unbindEnclosingForm();
+    if (this.hiddenInput && this.hiddenInput.parentNode) {
+      this.hiddenInput.parentNode.removeChild(this.hiddenInput);
+    }
+    this.hiddenInput = null;
     if (typeof window !== 'undefined') {
       window.removeEventListener('pointermove', this.onWindowPointerMove);
       window.removeEventListener('pointerup', this.onWindowPointerUp);
       window.removeEventListener('keydown', this.onWindowKeyDown);
+    }
+  }
+
+  private bindEnclosingForm(): void {
+    this.unbindEnclosingForm();
+    const form = typeof this.closest === 'function' ? this.closest('form') : null;
+    if (form) {
+      this.boundForm = form;
+      form.addEventListener('reset', this.onFormReset);
+    }
+  }
+
+  private unbindEnclosingForm(): void {
+    if (this.boundForm) {
+      this.boundForm.removeEventListener('reset', this.onFormReset);
+      this.boundForm = null;
     }
   }
 
@@ -224,6 +417,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
 
   private isInteractionLocked(): boolean {
     return (
+      !this.challenge ||
       this.statusKind === 'loading' ||
       this.statusKind === 'verifying' ||
       this.statusKind === 'passed' ||
@@ -273,14 +467,18 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
 
   public attributeChangedCallback(name: string, oldVal: string | null, newVal: string | null): void {
     if (oldVal === newVal) return;
+    if (name === 'response-name') {
+      if (this.hiddenInput) this.hiddenInput.name = this.responseName;
+      return;
+    }
     if (name === 'difficulty' || name === 'hint-mode' || name === 'locale' || name === 'endpoint' || name === 'target-item') {
-      if (this.isConnected && (this.localTransport || this.getAttribute('endpoint'))) void this.reload();
+      if (this.isConnected && this.autoLoad && (this.localTransport || this.getAttribute('endpoint'))) void this.reload();
     } else this.render();
   }
 
   public setTransport(transport: CraftchaTransport): void {
     this.localTransport = transport;
-    if (this.isConnected) void this.reload();
+    if (this.isConnected && this.autoLoad) void this.reload();
   }
 
   private getTransport(): CraftchaTransport | null {
@@ -305,6 +503,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
     this.statusKind = 'loading';
     this.statusText = isEn ? 'Loading crafting challenge...' : '正在加载合成题目...';
     this.lastVerifyResponse = null;
+    this.passToken = null;
     this.isDraggingSplit = false;
     this.dragSlots = [];
     this.clearFormInput();
@@ -339,6 +538,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
     this.clearTimers();
     this.showEscalateOverlay = false;
     this.challenge = challenge;
+    this.passToken = null;
     this.controller = new WorkbenchInteractionController(challenge);
     this.telemetry.reset();
     this.isDraggingSplit = false;
@@ -402,6 +602,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
       if (res.status === 'passed') {
         this.statusKind = 'passed';
         this.statusText = isEn ? 'Verified!' : '人机验证已通过';
+        this.passToken = res.passToken;
         this.controller.clearHeld();
         this.injectFormToken(res.passToken);
         this.dispatchEvent(
@@ -412,6 +613,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
           })
         );
       } else if (res.status === 'escalate') {
+        this.passToken = null;
         this.dispatchEvent(
           new CustomEvent('craftcha:escalated', {
             detail: { reason: res.reason, nextChallenge: res.nextChallenge, debug: res.debug },
@@ -427,6 +629,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
         this.showEscalateOverlay = true;
         this.escalateTimer = setTimeout(() => this.dismissEscalateOverlay(), 1600);
       } else {
+        this.passToken = null;
         this.statusKind = 'error';
         this.statusText = res.message ?? `Verification failed (${res.errorCode})`;
         this.triggerShakeAnim();
@@ -440,6 +643,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
       }
     } catch (err) {
       this.clearTimers();
+      this.passToken = null;
       this.statusKind = 'error';
       this.statusText = err instanceof Error ? err.message : isEn ? 'Verification request error' : '校验请求失败，请重试';
       this.triggerShakeAnim();
@@ -452,13 +656,15 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
   }
 
   private injectFormToken(token: string): void {
-    const form = this.closest('form');
+    const form = typeof this.closest === 'function' ? this.closest('form') : null;
     if (!form) return;
     if (!this.hiddenInput || !form.contains(this.hiddenInput)) {
       this.hiddenInput = document.createElement('input');
       this.hiddenInput.type = 'hidden';
-      this.hiddenInput.name = 'craftcha-response';
+      this.hiddenInput.name = this.responseName;
       form.appendChild(this.hiddenInput);
+    } else {
+      this.hiddenInput.name = this.responseName;
     }
     this.hiddenInput.value = token;
   }
@@ -773,6 +979,17 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
   }
 
   private renderStateOverlay(isEn: boolean): string {
+    if (!this.challenge && this.statusKind === 'idle') {
+      return `
+        <div class="cc-overlay idle" part="overlay" role="region" aria-label="${isEn ? 'Human verification' : '人机验证'}">
+          <div class="cc-overlay-card">
+            <div class="cc-overlay-title">${isEn ? 'Human Verification' : '人机验证'}</div>
+            <div class="cc-overlay-sub">${isEn ? 'Craft a short recipe to continue' : '完成工作台合成即可继续操作'}</div>
+            <button type="button" class="cc-overlay-btn primary" part="button" data-action="reload">${isEn ? 'Start Verification' : '开始验证'}</button>
+          </div>
+        </div>`;
+    }
+
     if (this.statusKind === 'loading' || this.statusKind === 'verifying') {
       const isVerifying = this.statusKind === 'verifying';
       const title = isVerifying
@@ -785,10 +1002,10 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
         ? `<div class="cc-slow-hint">${
             isEn ? 'Network is slow, still connecting...' : '当前网络较慢，仍在努力连接中...'
           }</div>
-          <button type="button" class="cc-overlay-btn" data-action="reload">${isEn ? 'Retry' : '重新加载'}</button>`
+          <button type="button" class="cc-overlay-btn" part="button" data-action="reload">${isEn ? 'Retry' : '重新加载'}</button>`
         : '';
       return `
-        <div class="cc-overlay ${this.statusKind}" role="status" aria-live="polite">
+        <div class="cc-overlay ${this.statusKind}" part="overlay" role="status" aria-live="polite">
           <div class="cc-overlay-card">
             <div class="cc-pixel-loader" aria-hidden="true">${'<span></span>'.repeat(9)}</div>
             <div class="cc-overlay-title">${title}</div>
@@ -800,7 +1017,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
 
     if (this.statusKind === 'passed') {
       return `
-        <div class="cc-overlay passed" role="status" aria-live="polite">
+        <div class="cc-overlay passed" part="overlay" role="status" aria-live="polite">
           <div class="cc-overlay-card">
             <div class="cc-outcome-icon-wrap" aria-hidden="true">
               <div class="cc-outcome-badge">
@@ -813,7 +1030,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
             </div>
             <div class="cc-overlay-title">${isEn ? 'Verification Passed' : '人机验证已通过'}</div>
             <div class="cc-overlay-sub">${isEn ? 'You may now continue submitting' : '验证凭证已就绪，可继续提交'}</div>
-            <button type="button" class="cc-overlay-btn" data-action="reload">${isEn ? 'Verify Again' : '重新验证'}</button>
+            <button type="button" class="cc-overlay-btn" part="button" data-action="reload">${isEn ? 'Verify Again' : '重新验证'}</button>
           </div>
         </div>`;
     }
@@ -823,7 +1040,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
         ? isEn ? 'Failed to Load' : '题目加载失败'
         : isEn ? 'Verification Failed' : '验证未通过';
       return `
-        <div class="cc-overlay error" role="alert">
+        <div class="cc-overlay error" part="overlay" role="alert">
           <div class="cc-overlay-card">
             <div class="cc-outcome-icon-wrap" aria-hidden="true">
               <div class="cc-outcome-badge">
@@ -835,14 +1052,14 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
             </div>
             <div class="cc-overlay-title">${title}</div>
             <div class="cc-overlay-sub">${htmlText(this.statusText)}</div>
-            <button type="button" class="cc-overlay-btn primary" data-action="reload">${isEn ? 'Try Again' : '重新验证'}</button>
+            <button type="button" class="cc-overlay-btn primary" part="button" data-action="reload">${isEn ? 'Try Again' : '重新验证'}</button>
           </div>
         </div>`;
     }
 
     if (this.statusKind === 'escalated' && this.showEscalateOverlay) {
       return `
-        <div class="cc-overlay escalated" role="status" aria-live="polite">
+        <div class="cc-overlay escalated" part="overlay" role="status" aria-live="polite">
           <div class="cc-overlay-card">
             <div class="cc-outcome-icon-wrap" aria-hidden="true">
               <div class="cc-outcome-badge">
@@ -859,7 +1076,7 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
                 : '已为你切换进阶合成配方，请继续完成'
             }</div>
             <div class="cc-progress-track" aria-hidden="true"><div class="cc-progress-bar"></div></div>
-            <button type="button" class="cc-overlay-btn warn" data-action="dismiss-escalate">${isEn ? 'Continue Now' : '立即继续'}</button>
+            <button type="button" class="cc-overlay-btn warn" part="button" data-action="dismiss-escalate">${isEn ? 'Continue Now' : '立即继续'}</button>
           </div>
         </div>`;
     }
@@ -923,13 +1140,13 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
     const gridHtml = Array.from({ length: 9 }, (_, i) => {
       const ref = `grid:${i}` as SlotRef;
       const { inner, extraClass } = this.renderSlotContent(ref, isDesktop ? 38 : 42, dragPreview);
-      return `<div class="cc-slot ${isSkeleton ? 'cc-skeleton' : ''} ${extraClass}" data-slot="${ref}">${inner}</div>`;
+      return `<div class="cc-slot ${isSkeleton ? 'cc-skeleton' : ''} ${extraClass}" part="slot" data-slot="${ref}">${inner}</div>`;
     }).join('');
 
     const invHtml = Array.from({ length: 9 }, (_, i) => {
       const ref = `inv:${i}` as SlotRef;
       const { inner, extraClass } = this.renderSlotContent(ref, 36, dragPreview, i + 1);
-      return `<div class="cc-slot ${isSkeleton ? 'cc-skeleton' : ''} ${extraClass}" data-slot="${ref}">${inner}</div>`;
+      return `<div class="cc-slot ${isSkeleton ? 'cc-skeleton' : ''} ${extraClass}" part="slot" data-slot="${ref}">${inner}</div>`;
     }).join('');
 
     const preview = snap?.preview ?? null;
@@ -983,9 +1200,9 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
 
     this.shadow.innerHTML = `
       <style>${WIDGET_STYLES}</style>
-      <div class="${rootClasses}">
-        <div class="cc-header">
-          <div class="cc-target-wrap">
+      <div class="${rootClasses}" part="root">
+        <div class="cc-header" part="header">
+          <div class="cc-target-wrap" part="target">
             <div class="cc-target-icon" data-target-icon="true">${targetIconStyle ? `<div class="cc-sprite" style="${targetIconStyle}"></div>` : ''}</div>
             <div class="cc-target-meta">
               <div class="cc-target-title">${isEn ? 'Craft' : '合成目标'}: ${htmlText(targetName)} ×${htmlText(chg?.target.count ?? 1)}</div>
@@ -996,26 +1213,26 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
             </div>
           </div>
           <div class="cc-actions-bar">
-            <button type="button" class="cc-icon-btn" data-action="hint" title="${isEn ? 'Controls / Hint' : '操作提示'}">?</button>
-            <button type="button" class="cc-icon-btn" data-action="reset" title="${isEn ? 'Return grid items' : '收回网格材料'}">↩</button>
-            <button type="button" class="cc-icon-btn" data-action="reload" title="${isEn ? 'New challenge' : '换一题'}">↻</button>
+            <button type="button" class="cc-icon-btn" part="button" data-action="hint" title="${isEn ? 'Controls / Hint' : '操作提示'}">?</button>
+            <button type="button" class="cc-icon-btn" part="button" data-action="reset" title="${isEn ? 'Return grid items' : '收回网格材料'}">↩</button>
+            <button type="button" class="cc-icon-btn" part="button" data-action="reload" title="${isEn ? 'New challenge' : '换一题'}">↻</button>
           </div>
         </div>
-        <div class="cc-workbench">
-          <div class="cc-grid-3x3">${gridHtml}</div>
+        <div class="cc-workbench" part="workbench">
+          <div class="cc-grid-3x3" part="grid">${gridHtml}</div>
           <div class="cc-arrow">➜</div>
-          <div class="cc-slot output-slot ${preview ? 'ready' : ''}" data-output="true">${outSprite}${outCount}</div>
+          <div class="cc-slot output-slot ${preview ? 'ready' : ''}" part="slot output" data-output="true">${outSprite}${outCount}</div>
         </div>
         <div class="cc-inv-label">
           <span>${isEn ? 'Inventory' : '物品栏'}</span>
-          ${isDesktop ? '' : `<button type="button" class="cc-touch-toggle" data-action="touch-mode">${touchLabel}</button>`}
+          ${isDesktop ? '' : `<button type="button" class="cc-touch-toggle" part="button" data-action="touch-mode">${touchLabel}</button>`}
         </div>
-        <div class="cc-inventory">${invHtml}</div>
+        <div class="cc-inventory" part="inventory">${invHtml}</div>
         ${hintHtml}
-        <div class="cc-footer">
-          <div class="cc-status ${this.statusKind}">${htmlText(this.statusText)}</div>
+        <div class="cc-footer" part="footer">
+          <div class="cc-status ${this.statusKind}" part="status">${htmlText(this.statusText)}</div>
           <div style="display:flex;align-items:center;gap:8px;">
-            ${snap?.targetCrafted && this.statusKind !== 'passed' ? `<button type="button" class="cc-verify-btn" data-action="verify">${isEn ? 'Verify' : '提交'}</button>` : ''}
+            ${snap?.targetCrafted && this.statusKind !== 'passed' ? `<button type="button" class="cc-verify-btn" part="button" data-action="verify">${isEn ? 'Verify' : '提交'}</button>` : ''}
             <span class="cc-brand">CRAFTCHA</span>
           </div>
         </div>
@@ -1033,5 +1250,11 @@ export class CraftchaWidgetElement extends BaseHTMLElement {
 export function registerCraftchaWidget(tagName = 'craftcha-widget'): void {
   if (typeof customElements !== 'undefined' && !customElements.get(tagName)) {
     customElements.define(tagName, CraftchaWidgetElement);
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'craftcha-widget': CraftchaWidgetElement;
   }
 }

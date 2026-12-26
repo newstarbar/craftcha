@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Craftcha — Plain HTML Drop-In Example</title>
+    <!--
+      In production, load from CDN or your own static host:
+      <script src="https://cdn.jsdelivr.net/npm/@craftcha/widget/dist/craftcha-widget.iife.js" defer></script>
+    -->
+    <script src="../../packages/widget/dist/craftcha-widget.iife.js" defer></script>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; }
+      form { display: flex; flex-direction: column; gap: 14px; }
+      input, button { padding: 10px 12px; font-size: 15px; }
+      craftcha-widget::part(root) { margin: 0 auto; }
+    </style>
+  </head>
+  <body>
+    <h1>Sign In</h1>
+    <form id="login-form" action="http://127.0.0.1:3000/api/login" method="POST">
+      <label>
+        Username
+        <input name="username" required placeholder="Steve" />
+      </label>
+
+      <craftcha-widget
+        id="captcha"
+        endpoint="http://127.0.0.1:3000/api/craftcha"
+        theme="auto"
+        locale="en"
+      ></craftcha-widget>
+
+      <button type="submit">Continue</button>
+    </form>
+
+    <script>
+      const widget = document.getElementById('captcha');
+      widget.addEventListener('craftcha:verified', () => {
+        console.log('Challenge verified — craftcha-response hidden input is populated.');
+      });
+      widget.addEventListener('craftcha:error', (event) => {
+        console.warn('Verification failed:', event.detail?.errorCode ?? event.detail?.error);
+      });
+    </script>
+  </body>
+</html>

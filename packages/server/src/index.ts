@@ -5,3 +5,5 @@ export * from './validator/challenge-validator.js';
 export * from './interceptor/pipeline.js';
 export * from './application/craftcha-service.js';
 export * from './http/hono-routes.js';
+export * from './http/adapters.js';
+export * from './client/siteverify-client.js';

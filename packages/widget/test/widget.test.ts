@@ -1,6 +1,12 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { computePreviewKey, replayActions, type ChallengeResponse } from '@craftcha/core';
-import { TelemetryCollector, WorkbenchInteractionController, decodePointerTrackForViz } from '../src/index.js';
+import {
+  HttpCraftchaTransport,
+  TelemetryCollector,
+  WIDGET_STYLES,
+  WorkbenchInteractionController,
+  decodePointerTrackForViz,
+} from '../src/index.js';
 
 async function makeMockCraftingTableChallenge(): Promise<ChallengeResponse> {
   const salt = 's_test123', tLog = 't_aaaa', tPlank = 't_bbbb', tTable = 't_cccc';
@@ -85,5 +91,47 @@ describe('@craftcha/widget — Interaction FSM & Telemetry', () => {
     const replay = replayActions([{ slot: 0, item: 'oak_log', count: 1 }], ctrl.snapshot().actions, 'crafting_table', 1);
     expect(replay.valid).toBe(true);
     expect(replay.targetCrafted).toBe(true);
+  });
+
+  it('supports custom headers, credentials, and timeout errors in HttpCraftchaTransport', async () => {
+    const mockFetch = vi.fn<typeof fetch>(async (url, init) => {
+      expect(url).toBe('https://captcha.example.com/v1/captcha/challenge');
+      expect((init?.headers as Record<string, string>)['X-Custom-Header']).toBe('craftcha-test');
+      expect(init?.credentials).toBe('include');
+      return new Response(JSON.stringify(await makeMockCraftingTableChallenge()), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+
+    const transport = new HttpCraftchaTransport('https://captcha.example.com/', {
+      headers: { 'X-Custom-Header': 'craftcha-test' },
+      credentials: 'include',
+      fetch: mockFetch,
+    });
+    const res = await transport.createChallenge({ difficulty: 'easy', locale: 'en' });
+    expect(res.challengeId).toBe('chg_widget_test');
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+
+    const abortFetch = vi.fn<typeof fetch>((_url, init) => {
+      return new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => {
+          const err = new Error('aborted');
+          err.name = 'AbortError';
+          reject(err);
+        });
+      });
+    });
+    const slowTransport = new HttpCraftchaTransport('https://captcha.example.com', {
+      timeoutMs: 10,
+      fetch: abortFetch,
+    });
+    await expect(slowTransport.createChallenge({})).rejects.toThrow(/timed out/);
+  });
+
+  it('includes prefers-color-scheme auto theme and prefers-reduced-motion rules in styles', () => {
+    expect(WIDGET_STYLES).toContain(':host([theme="auto"])');
+    expect(WIDGET_STYLES).toContain('prefers-color-scheme: dark');
+    expect(WIDGET_STYLES).toContain('prefers-reduced-motion: reduce');
   });
 });

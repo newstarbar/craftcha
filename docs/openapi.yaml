@@ -1,0 +1,356 @@
+openapi: 3.1.0
+info:
+  title: Craftcha Verification API
+  version: 0.1.0
+  description: >-
+    HTTP verification protocol for Craftcha — an open-source Minecraft-style multi-step
+    crafting table CAPTCHA.
+  license:
+    name: MIT
+    url: https://github.com/newstarbar/craftcha/blob/main/LICENSE
+servers:
+  - url: http://127.0.0.1:8787
+    description: Local standalone server
+paths:
+  /health:
+    get:
+      summary: Service health check
+      operationId: getHealth
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service, timestamp]
+                properties:
+                  status:
+                    type: string
+                    const: ok
+                  service:
+                    type: string
+                    const: craftcha
+                  timestamp:
+                    type: string
+                    format: date-time
+  /v1/captcha/challenge:
+    post:
+      summary: Issue a new crafting challenge
+      operationId: createChallenge
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChallengeRequest"
+      responses:
+        "200":
+          description: Challenge issued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChallengeResponse"
+        "400":
+          description: Malformed request
+        "413":
+          description: Payload exceeds 512 KiB
+        "429":
+          description: Rate limited
+  /v1/captcha/verify:
+    post:
+      summary: Replay crafting actions and verify interaction telemetry
+      operationId: verifyChallenge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyRequest"
+      responses:
+        "200":
+          description: Verification outcome (passed, escalate, or failed)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerifyResponse"
+        "400":
+          description: Invalid verification payload
+        "413":
+          description: Payload exceeds 512 KiB
+        "429":
+          description: Rate limited
+  /v1/captcha/siteverify:
+    post:
+      summary: Atomically verify and consume a one-use pass token (backend-to-backend)
+      operationId: siteVerify
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SiteVerifyRequest"
+      responses:
+        "200":
+          description: Redemption outcome
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteVerifyResponse"
+        "400":
+          description: Malformed siteverify payload
+        "429":
+          description: Rate limited
+components:
+  schemas:
+    ChallengeRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        difficulty:
+          type: string
+          enum: [easy, medium, hard]
+        hintMode:
+          type: string
+          enum: [name, icon_only, recipe_hint]
+        locale:
+          type: string
+          enum: [en, zh]
+        targetItem:
+          type: string
+          maxLength: 96
+    ChallengeResponse:
+      type: object
+      required:
+        - challengeId
+        - expiresAt
+        - difficulty
+        - hintMode
+        - atlas
+        - target
+        - inventory
+        - previewSalt
+        - previewMap
+      properties:
+        challengeId:
+          type: string
+          pattern: "^chg_[0-9a-f]{32}$"
+        challengeToken:
+          type: string
+          description: Present in stateless mode (AES-256-GCM encrypted envelope).
+        expiresAt:
+          type: integer
+          format: int64
+        difficulty:
+          type: string
+          enum: [easy, medium, hard]
+        hintMode:
+          type: string
+          enum: [name, icon_only, recipe_hint]
+        atlas:
+          type: object
+          required: [image, tileSize, rects]
+          properties:
+            image:
+              type: string
+              description: Inline PNG data URI.
+            tileSize:
+              type: integer
+            rects:
+              type: object
+              additionalProperties:
+                type: array
+                items:
+                  type: integer
+                minItems: 2
+                maxItems: 2
+        target:
+          type: object
+          required: [token, count]
+          properties:
+            token:
+              type: string
+            count:
+              type: integer
+            hintLabel:
+              type: string
+            recipeStepsHint:
+              type: array
+              items:
+                type: string
+        inventory:
+          type: array
+          items:
+            type: object
+            required: [slot, token, count]
+            properties:
+              slot:
+                type: integer
+                minimum: 0
+                maximum: 8
+              token:
+                type: string
+              count:
+                type: integer
+                minimum: 1
+                maximum: 64
+        previewSalt:
+          type: string
+        previewMap:
+          type: object
+          additionalProperties:
+            type: object
+            required: [token, count]
+            properties:
+              token:
+                type: string
+              count:
+                type: integer
+        itemLabels:
+          type: object
+          additionalProperties:
+            type: string
+    VerifyRequest:
+      type: object
+      additionalProperties: false
+      required: [challengeId, inputMode, viewport, actions, telemetry]
+      properties:
+        challengeId:
+          type: string
+          pattern: "^chg_[0-9a-f]{32}$"
+        challengeToken:
+          type: string
+        inputMode:
+          type: string
+          enum: [mouse, touch, keyboard]
+        viewport:
+          type: object
+          required: [w, h, dpr]
+          properties:
+            w:
+              type: integer
+            h:
+              type: integer
+            dpr:
+              type: number
+        actions:
+          type: array
+          minItems: 1
+          maxItems: 512
+          items:
+            type: object
+            required: [t, op]
+            properties:
+              t:
+                type: integer
+              op:
+                type: string
+                enum: [MOVE, SWAP, SPLIT_DRAG, CRAFT_TAKE, RETURN]
+        telemetry:
+          type: object
+          required: [renderedAt, firstInteractMs, trustedRatio, slotHits, pointerTrack]
+          properties:
+            renderedAt:
+              type: integer
+              format: int64
+            firstInteractMs:
+              type: integer
+            trustedRatio:
+              type: number
+              minimum: 0
+              maximum: 1
+            slotHits:
+              type: array
+              minItems: 1
+              maxItems: 2048
+              items:
+                type: object
+                required: [slot, rx, ry, t]
+                properties:
+                  slot:
+                    type: string
+                  rx:
+                    type: number
+                  ry:
+                    type: number
+                  t:
+                    type: integer
+                  source:
+                    type: string
+                    enum: [pointer, keyboard]
+                  visited:
+                    type: array
+                    items:
+                      type: string
+            pointerTrack:
+              type: array
+              maxItems: 4096
+              items:
+                type: array
+                items:
+                  type: integer
+                minItems: 4
+                maxItems: 4
+    VerifyResponse:
+      oneOf:
+        - type: object
+          required: [status, passToken, expiresIn]
+          properties:
+            status:
+              const: passed
+            passToken:
+              type: string
+            expiresIn:
+              type: integer
+        - type: object
+          required: [status, reason, nextChallenge]
+          properties:
+            status:
+              const: escalate
+            reason:
+              const: risk_elevated
+            nextChallenge:
+              $ref: "#/components/schemas/ChallengeResponse"
+        - type: object
+          required: [status, errorCode]
+          properties:
+            status:
+              const: failed
+            errorCode:
+              type: string
+              enum:
+                - INVALID_SEQUENCE
+                - TARGET_NOT_CRAFTED
+                - RISK_REJECTED
+                - EXPIRED
+                - ALREADY_USED
+                - INVALID_TOKEN
+                - RATE_LIMITED
+            message:
+              type: string
+    SiteVerifyRequest:
+      type: object
+      additionalProperties: false
+      required: [secret, token]
+      properties:
+        secret:
+          type: string
+        token:
+          type: string
+        remoteIp:
+          type: string
+    SiteVerifyResponse:
+      type: object
+      required: [success, errorCodes]
+      properties:
+        success:
+          type: boolean
+        challengeTs:
+          type: string
+          format: date-time
+        riskScore:
+          type: number
+        errorCodes:
+          type: array
+          items:
+            type: string

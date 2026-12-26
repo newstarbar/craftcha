@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Live Playground
+    url: https://newstarbar.github.io/craftcha/
+    about: Try Craftcha interactively in your browser before reporting an issue.
+  - name: Documentation & Integration Guides
+    url: https://github.com/newstarbar/craftcha/tree/main/docs
+    about: Read the Getting Started, Widget API, Server SDK, REST API, and Security guides.
+  - name: Report a Security Vulnerability (Private)
+    url: https://github.com/newstarbar/craftcha/security/advisories/new
+    about: Privately disclose security vulnerabilities to maintainers.

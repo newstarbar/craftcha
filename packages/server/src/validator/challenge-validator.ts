@@ -3,6 +3,7 @@ import {
   replayActions,
   type ReplayResult,
   type RiskReport,
+  type RiskThresholds,
   type VerifyErrorCode,
   type VerifyRequest,
 } from '@craftcha/core';
@@ -16,7 +17,17 @@ export type ValidationOutcome =
   | { readonly kind: 'escalate'; readonly replay: ReplayResult; readonly risk: RiskReport }
   | { readonly kind: 'reject'; readonly errorCode: VerifyErrorCode; readonly message: string; readonly replay?: ReplayResult; readonly risk?: RiskReport };
 
+export interface ChallengeValidatorOptions {
+  readonly riskThresholds?: RiskThresholds;
+}
+
 export class ChallengeValidator {
+  private readonly riskThresholds?: RiskThresholds;
+
+  constructor(options: ChallengeValidatorOptions = {}) {
+    this.riskThresholds = options.riskThresholds;
+  }
+
   public validate(record: StoredChallenge, req: VerifyRequest): ValidationOutcome {
     if (record.expiresAt <= Date.now()) return { kind: 'reject', errorCode: 'EXPIRED', message: 'Challenge has expired.' };
     if (!validVerify(req) || !consistentEvidence(record, req, Date.now())) return {
@@ -26,7 +37,12 @@ export class ChallengeValidator {
     if (!replay.valid) return { kind: 'reject', errorCode: 'INVALID_SEQUENCE', message: 'Illegal workbench action sequence.', replay };
     if (!replay.targetCrafted) return { kind: 'reject', errorCode: 'TARGET_NOT_CRAFTED', message: 'Target item was not crafted into inventory.', replay };
 
-    const risk = evaluateRisk({ inputMode: req.inputMode, actions: req.actions, telemetry: req.telemetry });
+    const risk = evaluateRisk({
+      inputMode: req.inputMode,
+      actions: req.actions,
+      telemetry: req.telemetry,
+      thresholds: this.riskThresholds,
+    });
     if (risk.decision === 'reject') {
       return { kind: 'reject', errorCode: 'RISK_REJECTED', message: 'Verification was not accepted.', replay, risk };
     }

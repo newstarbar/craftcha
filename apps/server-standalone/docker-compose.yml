@@ -12,7 +12,15 @@ services:
       CRAFTCHA_SECRET: "${CRAFTCHA_SECRET:?Set a private random site secret before starting}"
       CRAFTCHA_MODE: "${CRAFTCHA_MODE:-stateful}"
       CRAFTCHA_CHALLENGE_KEY: "${CRAFTCHA_CHALLENGE_KEY:-}"
+      CRAFTCHA_DIFFICULTY: "${CRAFTCHA_DIFFICULTY:-medium}"
+      CRAFTCHA_HINT_MODE: "${CRAFTCHA_HINT_MODE:-name}"
       CRAFTCHA_CORS_ORIGIN: "${CRAFTCHA_CORS_ORIGIN:-}"
       CRAFTCHA_TRUSTED_PROXIES: "${CRAFTCHA_TRUSTED_PROXIES:-}"
       CRAFTCHA_RATE_LIMIT_MAX: "${CRAFTCHA_RATE_LIMIT_MAX:-60}"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     restart: unless-stopped

@@ -130,7 +130,7 @@ function syncQuickToolbar(): void {
   quickDiffButtons.forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.quickDiff === diff);
   });
-  quickThemeIcon.textContent = ctrlTheme.value === 'dark' ? '☾' : '☀';
+  quickThemeIcon.textContent = ctrlTheme.value === 'dark' ? '☾' : ctrlTheme.value === 'auto' ? '◐' : '☀';
 }
 
 function renderPackStatus(): void {
@@ -177,6 +177,9 @@ function buildEmbedSnippet(): string {
   const locale = currentLocale;
 
   const lines = [
+    '<!-- Option 1: Plain HTML / CDN (zero bundler) -->',
+    '<script src="https://cdn.jsdelivr.net/npm/@craftcha/widget/dist/craftcha-widget.iife.js" defer></script>',
+    '',
     '<form action="/api/login" method="POST">',
     '  <input name="username" required />',
     '  <craftcha-widget',
@@ -189,9 +192,17 @@ function buildEmbedSnippet(): string {
     '  <button type="submit">Continue</button>',
     '</form>',
     '',
-    '<script type="module">',
-    "  import '@craftcha/widget';",
-    '</script>',
+    '// Option 2: npm / Bundler (React, Vue, Svelte, Vite)',
+    "// import '@craftcha/widget';",
+    "// import '@craftcha/widget/jsx'; // TypeScript JSX types",
+    '',
+    '// Backend verification (@craftcha/server/client — zero runtime deps)',
+    "// import { extractCraftchaToken, verifyCraftchaToken } from '@craftcha/server/client';",
+    '// const res = await verifyCraftchaToken({',
+    `//   endpoint: '${endpoint}',`,
+    '//   secret: process.env.CRAFTCHA_SECRET!,',
+    '//   token: extractCraftchaToken(formData),',
+    '// });',
   ];
   return lines.join('\n');
 }
