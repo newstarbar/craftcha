@@ -4,6 +4,7 @@ export interface PlaygroundDict {
   pageTitle: string;
   brandSubtitle: string;
   langToggleLabel: string;
+  navAiPrompt: string;
   securityDocs: string;
   githubRepo: string;
   statusModeLocal: string;
@@ -99,6 +100,15 @@ export interface PlaygroundDict {
   btnCopy: string;
   btnCopied: string;
 
+  aiPromptHeading: string;
+  aiPromptDesc: string;
+  aiPresetAuto: string;
+  aiPresetStandalone: string;
+  aiPresetSdk: string;
+  btnCopyAiPrompt: string;
+  btnCopiedAiPrompt: string;
+  aiPromptFootNote: string;
+
   footerSecurityLink: string;
   footerDisclaimerHtml: string;
 }
@@ -108,6 +118,7 @@ export const PLAYGROUND_I18N: Record<PlaygroundLocale, PlaygroundDict> = {
     pageTitle: 'Craftcha — Minecraft 工作台多步合成人机验证 Playground',
     brandSubtitle: '开源 Minecraft 风格多步合成人机验证 · 社区开源材质 · 服务端确定性重放',
     langToggleLabel: 'English',
+    navAiPrompt: 'AI 一键接入',
     securityDocs: '安全文档',
     githubRepo: 'GitHub',
     statusModeLocal: '本地引擎',
@@ -203,6 +214,15 @@ export const PLAYGROUND_I18N: Record<PlaygroundLocale, PlaygroundDict> = {
     btnCopy: '复制',
     btnCopied: '已复制',
 
+    aiPromptHeading: 'AI Agent 一键接入 Prompt',
+    aiPromptDesc: '复制下方提示词直接发给 Cursor、Claude Code、Codex、Antigravity 或 Windsurf，按当前配置端到端接入 Craftcha。',
+    aiPresetAuto: '自动识别',
+    aiPresetStandalone: 'Docker 独立服务',
+    aiPresetSdk: 'Node.js SDK',
+    btnCopyAiPrompt: '一键复制 Prompt',
+    btnCopiedAiPrompt: '已复制 Prompt',
+    aiPromptFootNote: '已内置新版插件 API 与安全红线（密钥隔离、服务端 /siteverify 核销、精确 CORS 与防重放），并随左侧配置实时更新',
+
     footerSecurityLink: '生产安全部署指南',
     footerDisclaimerHtml:
       '<strong>免责声明：</strong>Craftcha 为独立开源项目，并非 Minecraft 官方产品，亦未获得 Mojang AB 或 Microsoft 批准或关联。在线演示默认使用社区混合材质（CC BY-SA 4.0；原创绊线钩为 CC0-1.0）；SDK 的原创程序化像素图标为 CC0-1.0。',
@@ -211,6 +231,7 @@ export const PLAYGROUND_I18N: Record<PlaygroundLocale, PlaygroundDict> = {
     pageTitle: 'Craftcha — Minecraft Crafting Table CAPTCHA Playground',
     brandSubtitle: 'Open-source Minecraft-style Multi-Step Crafting CAPTCHA · Openly Licensed Textures · Deterministic Server Replay',
     langToggleLabel: '中文',
+    navAiPrompt: 'AI Prompt',
     securityDocs: 'Security',
     githubRepo: 'GitHub',
     statusModeLocal: 'Local Engine',
@@ -305,6 +326,15 @@ export const PLAYGROUND_I18N: Record<PlaygroundLocale, PlaygroundDict> = {
     tabEmbed: 'Embed Code',
     btnCopy: 'Copy',
     btnCopied: 'Copied!',
+
+    aiPromptHeading: 'AI Agent One-Click Integration',
+    aiPromptDesc: 'Paste into Cursor, Claude Code, Codex, Antigravity, or Windsurf to integrate Craftcha end-to-end with your current Playground settings.',
+    aiPresetAuto: 'Auto-Detect',
+    aiPresetStandalone: 'Docker Standalone',
+    aiPresetSdk: 'Node.js SDK',
+    btnCopyAiPrompt: 'Copy AI Prompt',
+    btnCopiedAiPrompt: 'Prompt Copied!',
+    aiPromptFootNote: 'Includes plugin APIs & security guardrails (secret isolation, server-side /siteverify, exact CORS & replay defense) synced live',
 
     footerSecurityLink: 'Production Security Guide',
     footerDisclaimerHtml:

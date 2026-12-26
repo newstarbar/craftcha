@@ -47,6 +47,7 @@
   <a href="./README.md">English</a> · <strong>简体中文</strong>
   &nbsp;&nbsp;|&nbsp;&nbsp;
   <a href="https://newstarbar.github.io/craftcha/">在线试玩</a> ·
+  <a href="#ai-agent-一键接入">AI 一键接入</a> ·
   <a href="./docs/getting-started.md">快速接入</a> ·
   <a href="./docs/widget-api.md">组件 API</a> ·
   <a href="./docs/server-sdk.md">服务端 SDK</a> ·
@@ -59,12 +60,22 @@
 
 ---
 
+### AI Agent 一句话接入
+
+直接复制下面这一句话发给 **Cursor**、**Claude Code**、**Codex**、**Antigravity** 或 **Windsurf**，即可为当前项目端到端接入 Craftcha（[完整离线规范版 Prompt ↓](#ai-agent-一键接入) · [在线 Playground 定制](https://newstarbar.github.io/craftcha/#ai-agent-integration)）：
+
+```text
+请参考 Craftcha（https://github.com/newstarbar/craftcha）的 docs/getting-started.md 与 docs/security.md，为当前项目端到端接入 Craftcha：自动识别前后端技术栈，在受保护表单中嵌入 <craftcha-widget>，配置验证服务与服务端 /v1/captcha/siteverify 核销，并严禁将 CRAFTCHA_SECRET 暴露到前端。
+```
+
+---
+
 ## 在线试玩 Playground
 
 > [!TIP]
 > **打开浏览器即可直接体验，无需启动后端：** [**newstarbar.github.io/craftcha**](https://newstarbar.github.io/craftcha/)
 >
-> 完整体验 PC 端 1:1 工作台合成手感，自由切换 **经典浅色 / 黑曜石深色 / 跟随系统（Auto）** 主题，实时检视 **行为风控遥测**、**指针轨迹画布** 与 **随机洗牌精灵图**，一键复制 `<craftcha-widget>` CDN / npm / 后端核销接入代码，或拖入本地 Minecraft `.zip` 材质包 / 客户端 `.jar` 实时换肤。
+> 完整体验 PC 端 1:1 工作台合成手感，自由切换 **经典浅色 / 黑曜石深色 / 跟随系统（Auto）** 主题，实时检视 **行为风控遥测**、**指针轨迹画布** 与 **随机洗牌精灵图**，一键复制 `<craftcha-widget>` CDN / npm / 后端核销接入代码或按当前配置生成的 **AI Agent 一键接入 Prompt**，或拖入本地 Minecraft `.zip` 材质包 / 客户端 `.jar` 实时换肤。
 
 <div align="center">
   <a href="https://newstarbar.github.io/craftcha/">
@@ -194,6 +205,54 @@ flowchart LR
 | **状态机守恒** | 每一步 `MOVE`、`SWAP`、`SPLIT_DRAG`、`CRAFT_TAKE` 与 `RETURN` 均对照初始库存与堆叠上限（`<= 64`）严格重放。 |
 | **一次性原子核销** | `passToken` 为 256-bit 随机不透明引用，通过 Redis 6.2+ 原子 `GETDEL`（或宿主机等效单次 Lua 脚本）或单机开发内存原子消费，杜绝重放。 |
 | **接口边界加固** | 限制 `512 KB` 请求体大小、强制 `Cache-Control: no-store`、严格 Schema/范围校验、面向公网的非诊断式错误码，以及生产环境精确 CORS 源校验。 |
+
+---
+
+## AI Agent 一键接入
+
+需要**完整自包含规范版 Prompt**（即使 AI 助手无法访问外网文档也能严格按协议接入）？点击下方代码块右上角的复制按钮，直接粘贴到目标项目对话中即可：
+
+```text
+请为当前项目端到端接入 Craftcha（开源 Minecraft 风格工作台多步合成人机验证插件，仓库地址：https://github.com/newstarbar/craftcha）。
+
+## 1. 先检查当前项目
+- 自动识别前端框架（原生 HTML、React/Next.js、Vue/Nuxt、Svelte、Angular）、后端运行时/框架、包管理器，以及需要人机防护的表单或接口（如登录、注册、评论、反馈提交）。若无法明确要保护哪些表单/路由，先简要向我确认后再修改代码。
+- 检查当前 npm/CDN 源是否可直接获取 `@craftcha/widget` 与 `@craftcha/server`；若尚未发布或处于离线/内网环境，请基于 `https://github.com/newstarbar/craftcha`（参考 `docs/getting-started.md`、`docs/widget-api.md`、`docs/server-sdk.md` 与 `examples/`）构建或安装，不要猜测不存在的包名。
+
+## 2. 前端接入 `<craftcha-widget>`
+- 原生 HTML（无需打包器）：直接通过 CDN 引入 `<script src="https://cdn.jsdelivr.net/npm/@craftcha/widget/dist/craftcha-widget.iife.js" defer></script>`（或 ESM 包 `craftcha-widget.esm.js`）。
+- 现代前端工程（React / Next.js / Vue / Svelte / Vite）：安装 `@craftcha/widget`，引入 `@craftcha/widget`（自动注册组件）与 `@craftcha/widget/jsx`（内置 TypeScript JSX 类型）；SSR 框架可使用无副作用入口 `@craftcha/widget/element` 并仅在客户端加载挂载（`'use client'` / 动态 import / `<ClientOnly>`）。Vue 需在 `isCustomElement` 放行 `craftcha-widget`；React 需通过 `ref.current.addEventListener` 监听自定义事件。
+- 在目标表单中嵌入 `<craftcha-widget>`，默认配置：`endpoint="https://captcha.example.com"`（建议通过环境变量如 `VITE_CRAFTCHA_ENDPOINT` / `NEXT_PUBLIC_CRAFTCHA_ENDPOINT` 注入）、`mode="remote"`、`difficulty="medium"`、`hint-mode="name"`、`theme="auto"`、`locale="zh"`。
+- 凭证、生命周期与 CSP 处理：
+  - 放在 `<form>` 内时，验证通过会自动注入 `<input type="hidden" name="craftcha-response" value="...">`，并自动同步 `form.reset()`。
+  - 若使用 JSON/SPA 接口提交，可调用 `widget.getResponse()`、监听 `craftcha:verified` 获取 `event.detail.passToken`，或从 `FormData` 读取 `craftcha-response` 提交给后端。
+  - 监听 `craftcha:verified`、`craftcha:escalated` 与 `craftcha:error`；未通过前禁止提交或给出提示，后端返回失败时调用 `widget.reset()` 刷新题目（通行凭证严格一次性有效）。
+  - 若站点启用了 Content-Security-Policy，需确保放行 `img-src 'self' data:`（随机精灵图）与 `connect-src 'self' <endpoint>`。
+
+## 3. 验证服务与业务后端核销（`/v1/captcha/siteverify`）
+- 根据当前项目后端栈选择最合适的验证服务架构：
+  - 非 Node 后端（Python / Go / Java / Rust / PHP / Ruby）或微服务架构：使用 Docker Compose 部署 `apps/server-standalone`（参考 `apps/server-standalone/.env.example`，配置 `CRAFTCHA_DIFFICULTY=medium` 与 `CRAFTCHA_HINT_MODE=name`）。
+  - Node.js / TypeScript / Edge 后端：直接内嵌 `@craftcha/server`（`CraftchaService` 配置 `difficulty: 'medium'`、`hintMode: 'name'`、`allowClientTuning: false`、`debug: false`），选用 `createCraftchaFetchHandler`（Next.js / Workers / Bun / Deno）、`createCraftchaNodeHandler`（Express / Node `http`）或 `createCraftchaRoutes`（Hono）挂载。多实例生产部署使用 `RedisCacheAdapter`（Redis 6.2+ 原子 `GETDEL` + `SET NX PX`）。
+- 在每个受保护的业务接口执行核心逻辑之前，必须先在业务后端完成核销：
+  - JS/TS 后端：优先使用零运行时依赖的 `@craftcha/server/client`（`extractCraftchaToken` + `verifyCraftchaToken({ endpoint, secret: process.env.CRAFTCHA_SECRET!, token })`，内嵌 SDK 也可直接调用 `service.siteverify(...)`）。
+  - 其他语言后端：向 `POST <CRAFTCHA_ENDPOINT>/v1/captcha/siteverify` 发送 JSON：`{ "secret": process.env.CRAFTCHA_SECRET, "token": craftchaResponse }`。
+  - 预期响应 `{ "success": true, "challengeTs": "...", "riskScore": 0-100, "errorCodes": [] }`；若缺失 token 或 `success !== true`，立即返回 HTTP 400/403 拒绝请求。
+
+## 4. 安全与合规红线（必须遵守）
+- 严禁将 `CRAFTCHA_SECRET` 或 `CRAFTCHA_CHALLENGE_KEY` 暴露到前端代码、`NEXT_PUBLIC_*` / `VITE_*` 环境变量或 Git 提交中；仅在 `.env.example` 写占位符。
+- 严禁将 `mode="local"` 用作生产安全边界，也严禁跳过业务后端的 `/v1/captcha/siteverify` 核销。
+- 生产环境严禁配置通配符 CORS（`*`），严禁开启 `CRAFTCHA_DEBUG=true` 或 `allowClientTuning: true`。
+- 严禁在日志中打印请求体、挑战信封、`passToken`（`mcc_v2.*`）、站点密钥或原始交互遥测轨迹。
+- 默认使用 CC0-1.0 原创程序化图标（`@craftcha/assets-default`），除非我明确提供自定义材质包，切勿内置专有版权素材。
+
+## 5. 本地校验与交付说明
+- 更新 `.env.example` 列出新增环境变量，并附上本地生成随机密钥的命令：`node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`。
+- 运行项目类型检查 / 构建 / 测试，验证正常流程（完成合成 -> 提交 -> `siteverify` 通过）与异常流程（缺失/无效/重复 token 被拒绝 -> `widget.reset()` 自动刷新新题）。
+- 最后简明总结改动文件、新增环境变量与本地启动验证步骤。
+```
+
+> [!TIP]
+> 需要按指定 `theme`、`difficulty`、`hint-mode`、`locale` 或后端模式（**自动识别** · **Docker 独立服务** · **Node.js SDK**）定制提示词？前往 [**在线 Playground AI 接入生成器**](https://newstarbar.github.io/craftcha/#ai-agent-integration) 实时调节并一键复制。
 
 ---
 

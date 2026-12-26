@@ -29,6 +29,12 @@
             <span class="status-dot"></span>
             <span id="engine-status-text" data-i18n="statusModeLocal">Local Engine</span>
           </span>
+          <a href="#ai-agent-integration" id="btn-nav-ai-prompt" class="nav-btn ai-accent">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 1.5l1.6 4.4L14 7.5l-4.4 1.6L8 13.5l-1.6-4.4L2 7.5l4.4-1.6L8 1.5z"/>
+            </svg>
+            <span data-i18n="navAiPrompt">AI Prompt</span>
+          </a>
           <button type="button" id="btn-lang-toggle" class="nav-btn" title="Switch Language / 切换语言">English</button>
           <a href="https://github.com/newstarbar/craftcha/blob/main/docs/security.md" target="_blank" rel="noreferrer" class="nav-btn subtle" data-i18n="securityDocs">Security</a>
           <a href="https://github.com/newstarbar/craftcha" target="_blank" rel="noreferrer" class="nav-btn primary-gh">
@@ -331,6 +337,46 @@
             <button type="button" id="btn-copy-inspector" class="mini-btn copy-btn" data-i18n="btnCopy">Copy</button>
           </div>
           <pre id="inspector-output" class="code-box tall"></pre>
+        </div>
+
+        <div id="ai-agent-integration" class="card ai-prompt-card">
+          <div class="card-head">
+            <div class="card-title-group">
+              <span class="card-icon ai" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8 1.5l1.6 4.4L14 7.5l-4.4 1.6L8 13.5l-1.6-4.4L2 7.5l4.4-1.6L8 1.5z"/>
+                </svg>
+              </span>
+              <h2 data-i18n="aiPromptHeading">AI Agent One-Click Integration</h2>
+            </div>
+            <button type="button" id="btn-copy-ai-prompt" class="ai-copy-btn">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="5" width="9" height="9" rx="1.6"/>
+                <path d="M3 11H2.5A1.5 1.5 0 0 1 1 9.5v-7A1.5 1.5 0 0 1 2.5 1h7A1.5 1.5 0 0 1 11 2.5V3"/>
+              </svg>
+              <span id="ai-copy-label" data-i18n="btnCopyAiPrompt">Copy AI Prompt</span>
+            </button>
+          </div>
+
+          <p class="ai-prompt-desc" data-i18n="aiPromptDesc">
+            Paste into Cursor, Claude Code, Codex, Antigravity, or Windsurf to integrate Craftcha end-to-end with your current Playground settings.
+          </p>
+
+          <div class="ai-prompt-toolbar">
+            <div class="seg-group" role="group" aria-label="AI Integration Preset">
+              <button type="button" class="seg-btn active" data-ai-preset="auto" data-i18n="aiPresetAuto">Auto-Detect</button>
+              <button type="button" class="seg-btn" data-ai-preset="standalone" data-i18n="aiPresetStandalone">Docker Standalone</button>
+              <button type="button" class="seg-btn" data-ai-preset="sdk" data-i18n="aiPresetSdk">Node.js SDK</button>
+            </div>
+            <span id="ai-prompt-sync-meta" class="mono-tag muted"></span>
+          </div>
+
+          <pre id="ai-prompt-output" class="code-box prompt-box"></pre>
+
+          <div class="ai-prompt-foot">
+            <span class="ai-foot-dot" aria-hidden="true"></span>
+            <span data-i18n="aiPromptFootNote">Includes security guardrails (secret isolation, server-side /siteverify, exact CORS &amp; replay defense)</span>
+          </div>
         </div>
       </section>
     </main>

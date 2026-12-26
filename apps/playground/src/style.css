@@ -217,6 +217,19 @@ body {
   color: #fff;
 }
 
+.nav-btn.ai-accent {
+  background: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.36);
+  color: #86efac;
+}
+
+.nav-btn.ai-accent:hover {
+  background: rgba(34, 197, 94, 0.22);
+  border-color: rgba(74, 222, 128, 0.58);
+  color: #dcfce7;
+  transform: translateY(-1px);
+}
+
 .nav-btn.primary-gh {
   background: #f0f6fc;
   color: #0d1117;
@@ -396,6 +409,12 @@ kbd {
   color: var(--sky);
   background: var(--sky-dim);
   border-color: rgba(56, 189, 248, 0.34);
+}
+
+.card-icon.ai {
+  color: var(--emerald-bright);
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.18), rgba(56, 189, 248, 0.16));
+  border-color: rgba(74, 222, 128, 0.4);
 }
 
 .card h2 {
@@ -1166,6 +1185,109 @@ button:focus-visible {
   height: 256px;
 }
 
+.code-box.prompt-box {
+  height: 224px;
+  color: #d7e2ee;
+  line-height: 1.58;
+  font-size: 11.5px;
+}
+
+/* ─── AI Agent One-Click Integration Card ─────────────────────────────── */
+.ai-prompt-card {
+  scroll-margin-top: 84px;
+  border-color: rgba(34, 197, 94, 0.24);
+  background: linear-gradient(180deg, rgba(20, 29, 39, 0.96), rgba(14, 21, 30, 0.98));
+}
+
+.ai-prompt-card:hover {
+  border-color: rgba(34, 197, 94, 0.44);
+}
+
+.ai-prompt-card.spotlight {
+  animation: aiSpotlightPulse 1.4s ease-out;
+}
+
+@keyframes aiSpotlightPulse {
+  0% {
+    border-color: rgba(74, 222, 128, 0.95);
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.32), var(--shadow-card);
+  }
+  100% {
+    border-color: rgba(34, 197, 94, 0.24);
+    box-shadow: var(--shadow-card);
+  }
+}
+
+.ai-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(74, 222, 128, 0.45);
+  background: linear-gradient(180deg, #22c55e, #16a34a);
+  color: #03210f;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 3px 12px rgba(34, 197, 94, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: background 0.15s, border-color 0.15s, transform 0.12s, box-shadow 0.15s;
+}
+
+.ai-copy-btn:hover {
+  background: linear-gradient(180deg, #34d399, #22c55e);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 16px rgba(34, 197, 94, 0.34);
+}
+
+.ai-copy-btn:active {
+  transform: translateY(0);
+}
+
+.ai-copy-btn.copied {
+  background: linear-gradient(180deg, #38bdf8, #0ea5e9);
+  border-color: rgba(125, 211, 252, 0.55);
+  color: #041d2e;
+  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
+}
+
+.ai-prompt-desc {
+  margin: -4px 0 10px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.ai-prompt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ai-prompt-foot {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 9px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.ai-foot-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--emerald);
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+  flex-shrink: 0;
+}
+
 /* ─── Footer ──────────────────────────────────────────────────────────── */
 .site-footer {
   position: relative;
@@ -1231,6 +1353,9 @@ button:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .card-head {
+    flex-wrap: wrap;
+  }
+  .topbar-links {
     flex-wrap: wrap;
   }
   .status-pill {

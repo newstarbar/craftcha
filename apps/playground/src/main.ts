@@ -1,4 +1,4 @@
-import { getItemMeta, RECIPES_BY_OUTPUT, solveChallenge, type VerifyResponse } from '@craftcha/core';
+import { getItemMeta, RECIPES_BY_OUTPUT, solveChallenge, type Difficulty, type HintMode, type VerifyResponse } from '@craftcha/core';
 import {
   DefaultPackProvider,
   loadMinecraftZipResourcePack,
@@ -9,6 +9,7 @@ import {
   decodePointerTrackForViz,
   type WidgetDebugSnapshot,
 } from '@craftcha/widget';
+import { buildAiIntegrationPrompt, type AiPromptPreset, type WidgetTheme } from './ai-prompt.js';
 import { CommunityPackProvider } from './community-pack.js';
 import { PLAYGROUND_I18N, type PlaygroundDict, type PlaygroundLocale } from './i18n.js';
 
@@ -89,9 +90,20 @@ const inspectorOutput = document.getElementById('inspector-output') as HTMLPreEl
 const tabActionsCount = document.getElementById('tab-actions-count') as HTMLElement;
 const btnCopyInspector = document.getElementById('btn-copy-inspector') as HTMLButtonElement;
 
+const btnNavAiPrompt = document.getElementById('btn-nav-ai-prompt') as HTMLAnchorElement;
+const aiAgentCard = document.getElementById('ai-agent-integration') as HTMLElement;
+const aiPresetButtons = document.querySelectorAll<HTMLButtonElement>('[data-ai-preset]');
+const aiPromptSyncMeta = document.getElementById('ai-prompt-sync-meta') as HTMLElement;
+const aiPromptOutput = document.getElementById('ai-prompt-output') as HTMLPreElement;
+const btnCopyAiPrompt = document.getElementById('btn-copy-ai-prompt') as HTMLButtonElement;
+const aiCopyLabel = document.getElementById('ai-copy-label') as HTMLElement;
+
 let activeTab: 'actions' | 'challenge' | 'embed' = 'actions';
+let activeAiPreset: AiPromptPreset = 'auto';
 let formResultPristine = true;
 let copyResetTimer: ReturnType<typeof setTimeout> | null = null;
+let aiCopyResetTimer: ReturnType<typeof setTimeout> | null = null;
+let aiHighlightTimer: ReturnType<typeof setTimeout> | null = null;
 
 type PackState =
   | { kind: 'community' }
@@ -207,6 +219,66 @@ function buildEmbedSnippet(): string {
   return lines.join('\n');
 }
 
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  if (!text) return false;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // fall through to textarea copy fallback
+  }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    ta.style.pointerEvents = 'none';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function renderAiPrompt(): void {
+  const difficulty = (ctrlDifficulty.value || 'medium') as Difficulty;
+  const hintMode = (ctrlHint.value || 'name') as HintMode;
+  const rawTheme = ctrlTheme.value;
+  const theme: WidgetTheme = rawTheme === 'dark' || rawTheme === 'auto' ? rawTheme : 'light';
+  const endpoint = ctrlMode.value === 'remote' ? ctrlEndpoint.value.trim() : undefined;
+
+  aiPromptOutput.textContent = buildAiIntegrationPrompt({
+    locale: currentLocale,
+    preset: activeAiPreset,
+    endpoint,
+    difficulty,
+    hintMode,
+    theme,
+    widgetLocale: currentLocale,
+  });
+
+  aiPromptSyncMeta.textContent = `${difficulty} · ${theme} · ${hintMode} · ${currentLocale}`;
+  aiPresetButtons.forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.aiPreset === activeAiPreset);
+  });
+}
+
+function spotlightAiCard(): void {
+  aiAgentCard.classList.remove('spotlight');
+  void aiAgentCard.offsetWidth;
+  aiAgentCard.classList.add('spotlight');
+  if (aiHighlightTimer) clearTimeout(aiHighlightTimer);
+  aiHighlightTimer = setTimeout(() => {
+    aiAgentCard.classList.remove('spotlight');
+  }, 1500);
+}
+
 function applyLocale(locale: PlaygroundLocale, syncWidget = true): void {
   currentLocale = locale;
   const dict = t();
@@ -238,10 +310,22 @@ function applyLocale(locale: PlaygroundLocale, syncWidget = true): void {
     formResult.textContent = dict.formResultIdle;
   }
 
+  if (copyResetTimer) {
+    clearTimeout(copyResetTimer);
+    copyResetTimer = null;
+    btnCopyInspector.classList.remove('copied');
+  }
+  if (aiCopyResetTimer) {
+    clearTimeout(aiCopyResetTimer);
+    aiCopyResetTimer = null;
+    btnCopyAiPrompt.classList.remove('copied');
+  }
+
   populateTargetItemSelect(locale);
   renderPackStatus();
   syncEngineStatusPill();
   syncQuickToolbar();
+  renderAiPrompt();
 
   if (syncWidget) {
     widget.setAttribute('locale', locale);
@@ -490,6 +574,7 @@ quickDiffButtons.forEach((btn) => {
     if (!diff) return;
     ctrlDifficulty.value = diff;
     syncQuickToolbar();
+    renderAiPrompt();
     widget.setAttribute('difficulty', diff);
     updateHud(widget.getDebugSnapshot());
   });
@@ -500,6 +585,7 @@ btnQuickTheme.addEventListener('click', () => {
   const nextTheme = ctrlTheme.value === 'dark' ? 'light' : 'dark';
   ctrlTheme.value = nextTheme;
   syncQuickToolbar();
+  renderAiPrompt();
   widget.setAttribute('theme', nextTheme);
   updateHud(widget.getDebugSnapshot());
 });
@@ -521,29 +607,41 @@ ctrlMode.addEventListener('change', () => {
     btnAutoSolve.disabled = false;
     void widget.reload();
   }
+  renderAiPrompt();
   updateHud(widget.getDebugSnapshot());
+});
+
+ctrlEndpoint.addEventListener('input', () => {
+  renderAiPrompt();
+  if (activeTab === 'embed') {
+    inspectorOutput.textContent = buildEmbedSnippet();
+  }
 });
 
 ctrlEndpoint.addEventListener('change', () => {
   if (ctrlMode.value === 'remote') {
     widget.setAttribute('endpoint', ctrlEndpoint.value.trim());
   }
+  renderAiPrompt();
   updateHud(widget.getDebugSnapshot());
 });
 
 ctrlDifficulty.addEventListener('change', () => {
   syncQuickToolbar();
+  renderAiPrompt();
   widget.setAttribute('difficulty', ctrlDifficulty.value);
   updateHud(widget.getDebugSnapshot());
 });
 
 ctrlHint.addEventListener('change', () => {
+  renderAiPrompt();
   widget.setAttribute('hint-mode', ctrlHint.value);
   updateHud(widget.getDebugSnapshot());
 });
 
 ctrlTheme.addEventListener('change', () => {
   syncQuickToolbar();
+  renderAiPrompt();
   widget.setAttribute('theme', ctrlTheme.value);
   updateHud(widget.getDebugSnapshot());
 });
@@ -568,18 +666,44 @@ document.querySelectorAll<HTMLButtonElement>('.tab').forEach((btn) => {
 // Copy Inspector Output
 btnCopyInspector.addEventListener('click', async () => {
   const content = inspectorOutput.textContent ?? '';
-  if (!content) return;
-  try {
-    await navigator.clipboard.writeText(content);
-    btnCopyInspector.textContent = t().btnCopied;
-    btnCopyInspector.classList.add('copied');
-    if (copyResetTimer) clearTimeout(copyResetTimer);
-    copyResetTimer = setTimeout(() => {
-      btnCopyInspector.textContent = t().btnCopy;
-      btnCopyInspector.classList.remove('copied');
-    }, 1500);
-  } catch {
-    // ignore clipboard failures in restricted contexts
+  if (!(await copyTextToClipboard(content))) return;
+  btnCopyInspector.textContent = t().btnCopied;
+  btnCopyInspector.classList.add('copied');
+  if (copyResetTimer) clearTimeout(copyResetTimer);
+  copyResetTimer = setTimeout(() => {
+    btnCopyInspector.textContent = t().btnCopy;
+    btnCopyInspector.classList.remove('copied');
+  }, 1500);
+});
+
+// AI Agent Integration Prompt Preset & One-Click Copy
+aiPresetButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const preset = btn.dataset.aiPreset;
+    if (preset !== 'auto' && preset !== 'standalone' && preset !== 'sdk') return;
+    activeAiPreset = preset;
+    renderAiPrompt();
+  });
+});
+
+btnCopyAiPrompt.addEventListener('click', async () => {
+  const content = aiPromptOutput.textContent ?? '';
+  if (!(await copyTextToClipboard(content))) return;
+  aiCopyLabel.textContent = t().btnCopiedAiPrompt;
+  btnCopyAiPrompt.classList.add('copied');
+  if (aiCopyResetTimer) clearTimeout(aiCopyResetTimer);
+  aiCopyResetTimer = setTimeout(() => {
+    aiCopyLabel.textContent = t().btnCopyAiPrompt;
+    btnCopyAiPrompt.classList.remove('copied');
+  }, 1800);
+});
+
+btnNavAiPrompt.addEventListener('click', (ev) => {
+  ev.preventDefault();
+  aiAgentCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  spotlightAiCard();
+  if (window.location.hash !== '#ai-agent-integration') {
+    history.replaceState(null, '', '#ai-agent-integration');
   }
 });
 
@@ -718,4 +842,10 @@ window.addEventListener('resize', () => {
 
 // Initialize full-page i18n and sync widget locale on startup
 applyLocale(currentLocale, true);
+if (window.location.hash === '#ai-agent-integration') {
+  requestAnimationFrame(() => {
+    aiAgentCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    spotlightAiCard();
+  });
+}
 if (import.meta.env.DEV) void tryAutoLoadLocalMcPack();

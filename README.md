@@ -47,6 +47,7 @@
   <strong>English</strong> · <a href="./README.zh-CN.md">简体中文</a>
   &nbsp;&nbsp;|&nbsp;&nbsp;
   <a href="https://newstarbar.github.io/craftcha/">Live Playground</a> ·
+  <a href="#ai-agent-one-click-integration">AI Agent Prompt</a> ·
   <a href="./docs/getting-started.md">Getting Started</a> ·
   <a href="./docs/widget-api.md">Widget API</a> ·
   <a href="./docs/server-sdk.md">Server SDK</a> ·
@@ -59,12 +60,22 @@
 
 ---
 
+### One-Sentence AI Agent Integration
+
+Paste this single sentence into **Cursor**, **Claude Code**, **Codex**, **Antigravity**, or **Windsurf** to integrate Craftcha into your project ([full self-contained prompt ↓](#ai-agent-one-click-integration) · [customize in Playground](https://newstarbar.github.io/craftcha/#ai-agent-integration)):
+
+```text
+Integrate Craftcha (https://github.com/newstarbar/craftcha) into this project end-to-end following its docs/getting-started.md and docs/security.md: detect my stack, add <craftcha-widget> to the protected form(s), wire up the verification service and server-side /v1/captcha/siteverify redemption, and never expose CRAFTCHA_SECRET to the client.
+```
+
+---
+
 ## Live Playground
 
 > [!TIP]
 > **Try Craftcha directly in your browser — no backend setup required:** [**newstarbar.github.io/craftcha**](https://newstarbar.github.io/craftcha/)
 >
-> Experience 1:1 PC crafting controls, toggle **Classic Light**, **Obsidian Dark**, and **System Auto** themes, inspect real-time **Behavioral Risk Telemetry**, **Pointer Trajectories**, and **Shuffled Sprite Atlases**, copy live `<craftcha-widget>` CDN / npm / backend embed code, or drop in your own Minecraft `.zip` resource pack / client `.jar`.
+> Experience 1:1 PC crafting controls, toggle **Classic Light**, **Obsidian Dark**, and **System Auto** themes, inspect real-time **Behavioral Risk Telemetry**, **Pointer Trajectories**, and **Shuffled Sprite Atlases**, copy live `<craftcha-widget>` CDN / npm / backend embed code or a customized **AI Agent One-Click Integration Prompt**, or drop in your own Minecraft `.zip` resource pack / client `.jar`.
 
 <div align="center">
   <a href="https://newstarbar.github.io/craftcha/">
@@ -194,6 +205,54 @@ flowchart LR
 | **Action Conservation** | Every `MOVE`, `SWAP`, `SPLIT_DRAG`, `CRAFT_TAKE`, and `RETURN` is replayed against initial inventory bounds and stack limits (`<= 64`). |
 | **One-Time Redemption** | `passToken`s are opaque 256-bit random references consumed atomically via `GETDEL` (Redis 6.2+ or host Lua equivalent) or in-process memory for single-node dev. |
 | **Request Hardening** | 512 KB JSON body cap, `Cache-Control: no-store`, strict schema/range validation, non-diagnostic failure responses, and strict exact-origin CORS in production. |
+
+---
+
+## AI Agent One-Click Integration
+
+Need a **full self-contained specification** (works even when your agent cannot browse GitHub docs)? Copy the complete prompt below into **Cursor**, **Claude Code**, **Codex**, **Antigravity**, **Windsurf**, or **GitHub Copilot**:
+
+```text
+Integrate Craftcha (open-source Minecraft-style multi-step crafting table CAPTCHA plugin, repo: https://github.com/newstarbar/craftcha) into this project end-to-end.
+
+## 1. Inspect This Project First
+- Detect the frontend framework (plain HTML, React/Next.js, Vue/Nuxt, Svelte, Angular), backend runtime/framework, package manager, and the form(s) or API route(s) that need bot protection (e.g. login, signup, comment, contact). If it is unclear which endpoint(s) to protect, ask me briefly before editing.
+- Check whether `@craftcha/widget` and `@craftcha/server` are available from the configured npm/CDN registry; if not published yet or offline, build/install from `https://github.com/newstarbar/craftcha` (reference `docs/getting-started.md`, `docs/widget-api.md`, `docs/server-sdk.md`, and `examples/`) rather than guessing package names.
+
+## 2. Frontend Widget (`<craftcha-widget>`)
+- Plain HTML (no bundler): load `<script src="https://cdn.jsdelivr.net/npm/@craftcha/widget/dist/craftcha-widget.iife.js" defer></script>` (or ESM `craftcha-widget.esm.js`).
+- Bundler apps (React / Next.js / Vue / Svelte / Vite): install `@craftcha/widget`, import `@craftcha/widget` (auto-registers `<craftcha-widget>`) and `@craftcha/widget/jsx` (TypeScript JSX definitions), or use side-effect-free `@craftcha/widget/element` in SSR frameworks and mount client-side only (`'use client'` / dynamic import / `<ClientOnly>`). For Vue, mark `craftcha-widget` in `isCustomElement`; for React, bind custom DOM events via `ref` (`addEventListener`).
+- Embed `<craftcha-widget>` inside the protected form with: `endpoint="https://captcha.example.com"` (read from an env var such as `VITE_CRAFTCHA_ENDPOINT` / `NEXT_PUBLIC_CRAFTCHA_ENDPOINT`), `mode="remote"`, `difficulty="medium"`, `hint-mode="name"`, `theme="auto"`, `locale="en"`.
+- Token, lifecycle & CSP handling:
+  - Inside a `<form>`, passing automatically injects `<input type="hidden" name="craftcha-response" value="...">` and stays synced with `form.reset()`.
+  - For JSON/SPA submissions, read `widget.getResponse()` or `event.detail.passToken` from `craftcha:verified` (or `FormData.get('craftcha-response')`) and send it to the backend.
+  - Listen for `craftcha:verified`, `craftcha:escalated`, and `craftcha:error`; guard submission until verified and call `widget.reset()` if the backend rejects the request (tokens are strictly one-time-use).
+  - If the site uses a Content-Security-Policy, ensure `img-src 'self' data:` (for shuffled sprite atlases) and `connect-src 'self' <endpoint>` are allowed.
+
+## 3. Verification Service & Backend Redemption (`/v1/captcha/siteverify`)
+- Pick the best verification backend for this repo:
+  - Non-Node backends (Python, Go, Java, Rust, PHP, Ruby) or microservices: deploy `apps/server-standalone` via Docker Compose (start from `apps/server-standalone/.env.example`, setting `CRAFTCHA_DIFFICULTY=medium` and `CRAFTCHA_HINT_MODE=name`).
+  - Node.js / TypeScript / Edge backends: embed `@craftcha/server` (`CraftchaService` with `difficulty: 'medium'`, `hintMode: 'name'`, `allowClientTuning: false`, `debug: false`) using `createCraftchaFetchHandler` (Next.js / Workers / Bun / Deno), `createCraftchaNodeHandler` (Express / Node `http`), or `createCraftchaRoutes` (Hono). Use `RedisCacheAdapter` (Redis 6.2+ atomic `GETDEL` + `SET NX PX`) for multi-instance production.
+- On every protected business endpoint, redeem `craftcha-response` server-side BEFORE executing business logic:
+  - JS/TS backends: use zero-dependency `@craftcha/server/client` (`extractCraftchaToken` + `verifyCraftchaToken({ endpoint, secret: process.env.CRAFTCHA_SECRET!, token })`, or `service.siteverify(...)` when embedded).
+  - Other languages: `POST <CRAFTCHA_ENDPOINT>/v1/captcha/siteverify` with JSON `{ "secret": process.env.CRAFTCHA_SECRET, "token": craftchaResponse }`.
+  - Expect `{ "success": true, "challengeTs": "...", "riskScore": 0-100, "errorCodes": [] }`. Reject with HTTP 400/403 whenever the token is missing or `success !== true`.
+
+## 4. Security & Licensing Guardrails (Mandatory)
+- NEVER expose `CRAFTCHA_SECRET` or `CRAFTCHA_CHALLENGE_KEY` to client bundles, `NEXT_PUBLIC_*` / `VITE_*` vars, or Git commits; put placeholders in `.env.example` only.
+- NEVER use `mode="local"` as a security boundary or skip server-side `/v1/captcha/siteverify`.
+- NEVER enable wildcard CORS (`*`), `CRAFTCHA_DEBUG=true`, or `allowClientTuning: true` in production.
+- NEVER log request bodies, challenge envelopes, `passToken` (`mcc_v2.*`), site secrets, or raw interaction telemetry.
+- Keep the default CC0-1.0 procedural icons (`@craftcha/assets-default`) unless I explicitly supply a custom resource pack.
+
+## 5. Verify & Summarize
+- Update `.env.example` with required env vars and include the local secret generation command: `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`.
+- Run typecheck / build / tests and verify both happy path (craft -> submit -> `siteverify` passes) and failure path (missing/invalid/reused token rejected -> `widget.reset()` reloads a fresh challenge).
+- Summarize changed files, new environment variables, and local startup commands.
+```
+
+> [!TIP]
+> Want a prompt pre-configured with your exact `theme`, `difficulty`, `hint-mode`, `locale`, or backend preset (**Auto-Detect** · **Docker Standalone** · **Node.js SDK**)? Open the [**Live Playground AI Prompt Builder**](https://newstarbar.github.io/craftcha/#ai-agent-integration) to customize and copy in one click.
 
 ---
 
