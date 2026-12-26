@@ -1,4 +1,4 @@
-FROM node:20-alpine AS builder
+FROM node:26-alpine AS builder
 WORKDIR /app
 RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
 
@@ -22,7 +22,7 @@ RUN pnpm --filter @craftcha/core build \
 
 RUN CI=true pnpm install --prod --frozen-lockfile --filter @craftcha/server-standalone... --ignore-scripts
 
-FROM node:20-alpine AS runner
+FROM node:26-alpine AS runner
 LABEL org.opencontainers.image.title="Craftcha Verification Server" \
       org.opencontainers.image.description="Open-source Minecraft-style multi-step crafting table CAPTCHA server" \
       org.opencontainers.image.source="https://github.com/newstarbar/craftcha" \
