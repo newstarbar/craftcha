@@ -1,22 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 248" width="920" height="248" role="img" aria-label="Craftcha — 开源 Minecraft 工作台多步合成人机验证组件">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 260" width="1040" height="260" role="img" aria-label="Craftcha — 开源 Minecraft 风格工作台多步合成人机验证组件">
   <defs>
-    <linearGradient id="bgLightZ" x1="0" y1="0" x2="920" y2="248" gradientUnits="userSpaceOnUse">
+    <linearGradient id="bgLightZ" x1="0" y1="0" x2="1040" y2="260" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="55%" stop-color="#F6F8FA"/>
-      <stop offset="100%" stop-color="#F0F5F2"/>
+      <stop offset="55%" stop-color="#F7F9FB"/>
+      <stop offset="100%" stop-color="#F1F6F3"/>
     </linearGradient>
-    <radialGradient id="glowEmeraldLZ" cx="145" cy="124" r="190" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#22C55E" stop-opacity="0.16"/>
+    <linearGradient id="topAccentLZ" x1="0" y1="0" x2="1040" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A7F37"/>
+      <stop offset="55%" stop-color="#2DA44E"/>
+      <stop offset="100%" stop-color="#BA7E3A"/>
+    </linearGradient>
+    <radialGradient id="glowEmeraldLZ" cx="135" cy="130" r="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22C55E" stop-opacity="0.14"/>
       <stop offset="60%" stop-color="#22C55E" stop-opacity="0.03"/>
       <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="glowOakLZ" cx="760" cy="60" r="240" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#D8A059" stop-opacity="0.14"/>
+    <radialGradient id="glowOakLZ" cx="870" cy="64" r="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D8A059" stop-opacity="0.13"/>
       <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
     </radialGradient>
     <pattern id="gridLightZ" width="28" height="28" patternUnits="userSpaceOnUse">
-      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#D0D7DE" stroke-width="0.7" opacity="0.5"/>
-      <rect x="-1" y="-1" width="2" height="2" fill="#B6C0CC" opacity="0.55"/>
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#D0D7DE" stroke-width="0.65" opacity="0.48"/>
+      <rect x="-1" y="-1" width="2" height="2" fill="#B6C0CC" opacity="0.5"/>
     </pattern>
     <linearGradient id="oakTop" x1="16" y1="14" x2="96" y2="60" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#F0C886"/>
@@ -62,50 +67,51 @@
       <stop offset="100%" stop-color="#0D1117"/>
     </linearGradient>
     <clipPath id="cardClipLZ">
-      <rect x="1" y="1" width="918" height="246" rx="16"/>
+      <rect x="1" y="1" width="1038" height="258" rx="16"/>
     </clipPath>
     <filter id="logoDropLZ" x="-15%" y="-15%" width="130%" height="135%">
-      <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#1F2328" flood-opacity="0.2"/>
+      <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#1F2328" flood-opacity="0.18"/>
     </filter>
   </defs>
 
   <g clip-path="url(#cardClipLZ)">
-    <rect width="920" height="248" fill="url(#bgLightZ)"/>
-    <rect width="920" height="248" fill="url(#gridLightZ)"/>
-    <rect width="920" height="248" fill="url(#glowEmeraldLZ)"/>
-    <rect width="920" height="248" fill="url(#glowOakLZ)"/>
+    <rect width="1040" height="260" fill="url(#bgLightZ)"/>
+    <rect width="1040" height="260" fill="url(#gridLightZ)"/>
+    <rect width="1040" height="260" fill="url(#glowEmeraldLZ)"/>
+    <rect width="1040" height="260" fill="url(#glowOakLZ)"/>
 
-    <rect x="0" y="0" width="920" height="3.5" fill="#1A7F37"/>
-    <rect x="520" y="0" width="400" height="3.5" fill="#BA7E3A"/>
+    <rect x="0" y="0" width="1040" height="3.5" fill="url(#topAccentLZ)"/>
 
-    <g transform="translate(692, 62)">
-      <rect x="-12" y="-12" width="198" height="124" rx="12" fill="#FFFFFF" fill-opacity="0.88" stroke="#D0D7DE" stroke-width="1"/>
-      <text x="2" y="6" fill="#59636E" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600" letter-spacing="0.06em">3x3 FSM REPLAY</text>
+    <g transform="translate(796, 62)">
+      <rect x="-14" y="-14" width="212" height="142" rx="12" fill="#FFFFFF" fill-opacity="0.92" stroke="#D0D7DE" stroke-width="1"/>
+      <text x="2" y="5" fill="#59636E" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600" letter-spacing="0.08em">3x3 FSM REPLAY</text>
 
       <g transform="translate(2, 18)">
-        <rect x="0" y="0" width="24" height="24" rx="4" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.3"/>
-        <rect x="6" y="6" width="12" height="12" rx="2" fill="#22C55E"/>
-        <rect x="28" y="0" width="24" height="24" rx="4" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.3"/>
-        <rect x="34" y="6" width="12" height="12" rx="2" fill="#22C55E"/>
-        <rect x="56" y="0" width="24" height="24" rx="4" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.3"/>
-        <rect x="62" y="6" width="12" height="12" rx="2" fill="#22C55E"/>
-        <rect x="0" y="28" width="24" height="24" rx="4" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="1"/>
-        <rect x="28" y="28" width="24" height="24" rx="4" fill="#FEF3C7" stroke="#C68846" stroke-width="1.3"/>
-        <rect x="37" y="32" width="6" height="16" rx="1.5" fill="#BA7E3A"/>
-        <rect x="56" y="28" width="24" height="24" rx="4" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="1"/>
-        <rect x="0" y="56" width="24" height="24" rx="4" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="1"/>
-        <rect x="28" y="56" width="24" height="24" rx="4" fill="#FEF3C7" stroke="#C68846" stroke-width="1.3"/>
-        <rect x="37" y="60" width="6" height="16" rx="1.5" fill="#BA7E3A"/>
-        <rect x="56" y="56" width="24" height="24" rx="4" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="1"/>
+        <rect x="0" y="0" width="25" height="25" rx="4.5" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.3"/>
+        <rect x="6.5" y="6.5" width="12" height="12" rx="2" fill="#22C55E"/>
+        <rect x="30" y="0" width="25" height="25" rx="4.5" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.3"/>
+        <rect x="36.5" y="6.5" width="12" height="12" rx="2" fill="#22C55E"/>
+        <rect x="60" y="0" width="25" height="25" rx="4.5" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.3"/>
+        <rect x="66.5" y="6.5" width="12" height="12" rx="2" fill="#22C55E"/>
+
+        <rect x="0" y="30" width="25" height="25" rx="4.5" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="1"/>
+        <rect x="30" y="30" width="25" height="25" rx="4.5" fill="#FEF3C7" stroke="#C68846" stroke-width="1.3"/>
+        <rect x="39.5" y="34.5" width="6" height="16" rx="1.5" fill="#BA7E3A"/>
+        <rect x="60" y="30" width="25" height="25" rx="4.5" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="1"/>
+
+        <rect x="0" y="60" width="25" height="25" rx="4.5" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="1"/>
+        <rect x="30" y="60" width="25" height="25" rx="4.5" fill="#FEF3C7" stroke="#C68846" stroke-width="1.3"/>
+        <rect x="39.5" y="64.5" width="6" height="16" rx="1.5" fill="#BA7E3A"/>
+        <rect x="60" y="60" width="25" height="25" rx="4.5" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="1"/>
       </g>
 
-      <path d="M 94 58 L 114 58 M 108 52 L 114 58 L 108 64" fill="none" stroke="#656D76" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      <rect x="124" y="34" width="48" height="48" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.8"/>
-      <path d="M 138 58.5 L 145 65.5 L 159 50.5" fill="none" stroke="#15803D" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <text x="148" y="96" text-anchor="middle" fill="#15803D" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10" font-weight="700">验证通过</text>
+      <path d="M 99 60.5 L 119 60.5 M 113 54.5 L 119 60.5 L 113 66.5" fill="none" stroke="#656D76" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="130" y="35" width="52" height="52" rx="11" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.8"/>
+      <path d="M 145 61.5 L 152.5 69 L 167.5 53" fill="none" stroke="#15803D" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="156" y="106" text-anchor="middle" fill="#15803D" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="10.5" font-weight="700">验证通过</text>
     </g>
 
-    <g transform="translate(46, 52) scale(1.12)" filter="url(#logoDropLZ)">
+    <g transform="translate(52, 56) scale(1.16)" filter="url(#logoDropLZ)">
       <polygon points="16,37 56,60 56,106 16,83" fill="url(#woodLeft)"/>
       <polygon points="56,60 96,37 96,83 56,106" fill="url(#woodRight)"/>
       <polygon points="22,53 50,69.2 50,96 22,79.8" fill="#5E3516" opacity="0.52"/>
@@ -144,27 +150,27 @@
       <rect x="110.5" y="28" width="3.5" height="3.5" rx="0.8" fill="#BA7E3A" opacity="0.85"/>
     </g>
 
-    <g transform="translate(212, 66)">
-      <rect x="0" y="0" width="128" height="22" rx="11" fill="#DAFBE1" stroke="#4AC26B" stroke-width="1"/>
-      <circle cx="13" cy="11" r="3.5" fill="#1A7F37"/>
-      <text x="24" y="15" fill="#116329" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11" font-weight="700">开源人机验证组件</text>
+    <g transform="translate(226, 56)">
+      <rect x="0" y="0" width="136" height="24" rx="12" fill="#DAFBE1" stroke="#4AC26B" stroke-width="1"/>
+      <circle cx="15" cy="12" r="3.5" fill="#1A7F37"/>
+      <text x="76" y="16" text-anchor="middle" fill="#116329" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="700">开源人机验证组件</text>
 
-      <text x="-2" y="76" fill="#1F2328" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="54" font-weight="800" letter-spacing="-0.03em">Craftcha</text>
+      <text x="-2" y="82" fill="#1F2328" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="58" font-weight="800" letter-spacing="-0.035em">Craftcha</text>
 
-      <text x="0" y="107" fill="#59636E" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="15.5" font-weight="500">Minecraft 工作台多步合成人机验证 · 零版权风险 · 确定性重放</text>
+      <text x="0" y="114" fill="#57606A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="16" font-weight="500">Minecraft 风格工作台多步合成人机验证 · 服务端确定性重放</text>
 
-      <g transform="translate(0, 124)" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="600">
-        <rect x="0" y="0" width="120" height="25" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
-        <text x="60" y="16.5" text-anchor="middle" fill="#1F2328">CC0 零版权素材</text>
+      <g transform="translate(0, 134)" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="600">
+        <rect x="0" y="0" width="150" height="27" rx="7" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+        <text x="75" y="17.5" text-anchor="middle" fill="#1F2328">CC0-1.0 原创素材</text>
 
-        <rect x="128" y="0" width="128" height="25" rx="6" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
-        <text x="192" y="16.5" text-anchor="middle" fill="#1F2328">纯 JS · 零 C++ 依赖</text>
+        <rect x="160" y="0" width="146" height="27" rx="7" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1"/>
+        <text x="233" y="17.5" text-anchor="middle" fill="#1F2328">纯 TS · 零 C++ 依赖</text>
 
-        <rect x="264" y="0" width="146" height="25" rx="6" fill="#FFF8EB" stroke="#DFB982" stroke-width="1"/>
-        <text x="337" y="16.5" text-anchor="middle" fill="#8A5114">85 配方 · 112 像素图标</text>
+        <rect x="316" y="0" width="154" height="27" rx="7" fill="#FFF8EB" stroke="#DFB982" stroke-width="1"/>
+        <text x="393" y="17.5" text-anchor="middle" fill="#8A5114">85 配方 · 112 图标</text>
       </g>
     </g>
   </g>
 
-  <rect x="1" y="1" width="918" height="246" rx="16" fill="none" stroke="#D0D7DE" stroke-width="1.5"/>
+  <rect x="1" y="1" width="1038" height="258" rx="16" fill="none" stroke="#D0D7DE" stroke-width="1.5"/>
 </svg>

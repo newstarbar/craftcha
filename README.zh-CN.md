@@ -1,10 +1,12 @@
+<a id="readme-top"></a>
+
 <div align="center">
 
 <a href="https://newstarbar.github.io/craftcha/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-zh-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./assets/banner-zh-light.svg" />
-    <img alt="Craftcha — 开源 Minecraft 工作台多步合成人机验证组件" src="./assets/banner-zh-dark.svg" width="100%" />
+    <img alt="Craftcha — 开源 Minecraft 风格工作台多步合成人机验证组件" src="./assets/banner-zh-dark.svg" width="100%" />
   </picture>
 </a>
 
@@ -15,27 +17,40 @@
   <a href="https://newstarbar.github.io/craftcha/">
     <img src="https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E8%AF%95%E7%8E%A9-Live%20Playground-16a34a?style=flat-square&logo=githubpages&logoColor=white" alt="在线试玩 Playground" />
   </a>
-  <a href="./LICENSE">
-    <img src="https://img.shields.io/badge/License-MIT-2563eb?style=flat-square" alt="MIT License" />
+  <a href="https://github.com/newstarbar/craftcha/actions/workflows/deploy-playground.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/newstarbar/craftcha/deploy-playground.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=Pages%20Deploy" alt="GitHub Pages 部署状态" />
   </a>
-  <img src="https://img.shields.io/badge/%E9%BB%98%E8%AE%A4%E7%B4%A0%E6%9D%90-CC0--1.0-c68846?style=flat-square" alt="CC0-1.0 原创素材" />
-  <img src="https://img.shields.io/badge/%E8%BF%90%E8%A1%8C%E6%97%B6-%E7%BA%AF%20TS%20%C2%B7%20%E9%9B%B6%20C%2B%2B-1f2937?style=flat-square&logo=typescript&logoColor=3178c6" alt="纯 TypeScript 零 C++ 依赖" />
-  <img src="https://img.shields.io/badge/%E5%86%85%E7%BD%AE%E9%A2%98%E5%BA%93-85%20%E9%85%8D%E6%96%B9%20%C2%B7%20112%20%E5%9B%BE%E6%A0%87-15803d?style=flat-square" alt="85 配方与 112 原创图标" />
+  <a href="./LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-2563eb?style=flat-square" alt="MIT 开源协议" />
+  </a>
+  <a href="./packages/assets-default">
+    <img src="https://img.shields.io/badge/%E9%BB%98%E8%AE%A4%E5%9B%BE%E6%A0%87-CC0--1.0-b45309?style=flat-square" alt="CC0-1.0 原创图标" />
+  </a>
+  <img src="https://img.shields.io/badge/TypeScript-%E7%BA%AF%20TS%20%C2%B7%20%E9%9B%B6%20C%2B%2B-1f2937?style=flat-square&logo=typescript&logoColor=3178c6" alt="纯 TypeScript 零 C++ 依赖" />
   <img src="https://img.shields.io/badge/Node.js-%3E%3D18-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js >= 18" />
+  <a href="https://github.com/newstarbar/craftcha/stargazers">
+    <img src="https://img.shields.io/github/stars/newstarbar/craftcha?style=flat-square&logo=github&color=1f2937" alt="GitHub Stars" />
+  </a>
+</p>
+
+<h3>面向现代 Web 的开源 Minecraft 风格工作台多步合成人机验证组件</h3>
+
+<p>
+  内置 85 条经典配方与 112 个原创 CC0-1.0 像素图标 · 纯 TypeScript 零原生 C++ 编译依赖<br />
+  服务端确定性状态机重放 · 会话级随机洗牌精灵图 · 按输入通道隔离的行为轨迹风控
 </p>
 
 <p>
-  <strong>开源的 Minecraft 工作台多步合成人机验证组件</strong><br />
-  内置原创 CC0 图标 · 零原生 C++ 编译依赖 · 服务端确定性状态机重放 · 轻量级行为轨迹风控
-</p>
-
-<p>
-  <a href="./README.md">English</a> ·
-  <strong>简体中文</strong> ·
-  <a href="https://newstarbar.github.io/craftcha/">在线试玩 Playground</a> ·
-  <a href="#快速接入">快速接入</a> ·
+  <a href="./README.md">English</a> · <strong>简体中文</strong>
+  &nbsp;&nbsp;|&nbsp;&nbsp;
+  <a href="https://newstarbar.github.io/craftcha/">在线试玩</a> ·
+  <a href="#核心特性">核心特性</a> ·
   <a href="#系统架构">系统架构</a> ·
-  <a href="./docs/security.md">安全部署指南</a>
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#monorepo-模块">模块总览</a> ·
+  <a href="#api-与配置参考">API 与配置</a> ·
+  <a href="./docs/security.md">生产安全</a> ·
+  <a href="#参与贡献">参与贡献</a>
 </p>
 
 </div>
@@ -45,16 +60,42 @@
 ## 在线试玩 Playground
 
 > [!TIP]
-> **打开浏览器即可直接体验（无需启动后端）：** [**newstarbar.github.io/craftcha**](https://newstarbar.github.io/craftcha/)
+> **打开浏览器即可直接体验，无需启动后端：** [**newstarbar.github.io/craftcha**](https://newstarbar.github.io/craftcha/)
 >
-> 完整还原 PC 端 1:1 工作台合成手感，支持 **经典浅色 / 黑曜石深色** 主题切换、实时 **行为风控遥测仪表盘**、**随机精灵图** 检查、实时生成 `<craftcha-widget>` 接入代码，以及拖放自定义 Minecraft `.zip` 材质包或客户端 `.jar`。
+> 完整体验 PC 端 1:1 工作台合成手感，自由切换 **经典浅色 / 黑曜石深色** 主题，实时检视 **行为风控遥测**、**指针轨迹画布** 与 **随机洗牌精灵图**，一键复制 `<craftcha-widget>` 接入代码，或拖入本地 Minecraft `.zip` 材质包 / 客户端 `.jar` 实时换肤。
 
 <div align="center">
   <a href="https://newstarbar.github.io/craftcha/">
-    <img src="./assets/playground-preview.png" alt="Craftcha 在线试玩 Playground 预览：展示 3x3 工作台组件、行为风险评分条、指针轨迹画布与随机 CC0-1.0 精灵图" width="100%" />
+    <img src="./assets/playground-preview.png" alt="Craftcha 在线试玩 Playground：展示多步铁镐合成界面、实时指针轨迹、随机洗牌精灵图与操作流检查器" width="100%" />
   </a>
-  <sub><i>历史 Playground 预览使用可选的 CC0-1.0 原创素材。当前在线演示默认使用社区混合材质，仍可一键切换原创素材。</i></sub>
+  <br />
+  <sub>在线演示台默认使用本地引擎与精选社区混合材质（<a href="./apps/playground/public/community-texture-credits.html">CC BY-SA 4.0 署名信息</a>），支持在页面中一键切换回 SDK 默认的 CC0-1.0 程序化图标。</sub>
 </div>
+
+### 主题与交互模式
+
+`<craftcha-widget>` 作为零框架依赖的标准 Shadow DOM Web Component，内置 **经典浅色（Classic Light）** 与 **黑曜石深色（Obsidian Dark）** 双主题，支持桌面端/触屏自适应与完整键盘无障碍操作。
+
+<div align="center">
+  <img src="./assets/widget-themes.png" alt="Craftcha 经典浅色与黑曜石深色主题并排对比，展示实时合成输出预览" width="100%" />
+</div>
+
+<details>
+<summary><strong>交互操作与无障碍支持一览（PC 1:1 · 触屏 · 键盘）</strong></summary>
+
+| 输入方式 | 操作 | 行为说明 |
+| :--- | :--- | :--- |
+| **PC 键鼠（1:1 原版手感）** | `左键点击` | 拾取整组 / 放下整组 / 与槽位物品交换 |
+| **PC 键鼠（1:1 原版手感）** | `左键拖拽` | 将手持物品均匀分配至划过的多个槽位（`SPLIT_DRAG`） |
+| **PC 键鼠（1:1 原版手感）** | `右键点击` | 拆分一半数量 / 每次单放 1 个物品 |
+| **PC 键鼠（1:1 原版手感）** | `右键拖拽` | 向划过的每个槽位依次放置 1 个物品（`SPLIT_DRAG`） |
+| **PC 键鼠（1:1 原版手感）** | `双击左键` | 将合成格与物品栏中的同类物品收拢至光标 |
+| **PC 键鼠（1:1 原版手感）** | `Shift + 点击` | 合成格与物品栏间快速转移 / 一键批量合成全部 |
+| **PC 快捷按键** | `1`–`9` / `Esc` | 将悬停槽位与快捷栏 `1–9` 交换 / 放回手持物品 |
+| **移动端触屏** | `轻触点击` | 点选物品栏素材，再点击网格放置（支持“1个 / 全部”切换）；空手点网格收回 |
+| **键盘与辅助技术** | `Tab` / `Enter` / `Space` | 完整焦点导航与槽位激活，无需依赖鼠标坐标轨迹 |
+
+</details>
 
 ---
 
@@ -63,45 +104,46 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>趣味多步合成验证</h3>
-      告别枯燥的红绿灯九宫格，用玩家熟悉的 1–4 步工作台合成（例如 <code>原木 → 木板 → 木棍 + 圆石 → 石镐</code>）完成人机验证；内置 85 条经典配方，支持 PC 键鼠 1:1 与触屏/键盘无障碍操作。
+      <h4>趣味多步合成验证体验</h4>
+      告别枯燥重复的红绿灯九宫格，以玩家熟悉的 1–5 步工作台合成链（如 <code>橡木原木 → 橡木木板 → 木棍 + 铁锭 → 铁镐</code>）完成验证；内置 85 条经典配方与 112 种物品，支持难度与干扰物动态配置。
     </td>
     <td width="50%" valign="top">
-      <h3>前端零配方真值</h3>
-      每次出题动态生成会话级不透明 <code>itemToken</code>（如 <code>t_9a3f</code>）与随机洗牌的 PNG 精灵图；前端使用本局加盐 <code>SHA-256</code> 的 <code>previewMap</code> 即可在本地预览合成结果。远程模式不下发配方库；独立的静态演示台在浏览器内运行引擎，不是安全边界。
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>服务端确定性重放</h3>
-      <code>/v1/captcha/verify</code> 独立重放全部 <code>MOVE</code> / <code>SWAP</code> / <code>SPLIT_DRAG</code> / <code>CRAFT_TAKE</code> / <code>RETURN</code> 操作流，严格执行物品守恒与配方验收，杜绝刷物品与协议伪造。
-    </td>
-    <td width="50%" valign="top">
-      <h3>原创默认素材，可替换材质包</h3>
-      内置 112 个完全原创、<strong>CC0-1.0</strong> 协议的程序化 16×16 像素图标（<code>@craftcha/assets-default</code>），并内置纯 JS <strong>Minecraft <code>.zip</code> / <code>.jar</code> 材质包加载器</strong>供运行时按需替换贴图。
+      <h4>前端零配方真值暴露</h4>
+      每次出题随机生成会话级不透明 <code>itemToken</code>（如 <code>t_9a3f</code>）并拼接随机洗牌的 PNG 精灵图。前端仅凭本局加盐 <code>SHA-256</code> 的 <code>previewMap</code> 完成本地合成预览；远程模式下配方库永不下发至浏览器。
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>零原生 C++ 编译依赖</h3>
-      纯 TS/JS PNG 编解码（<code>fflate</code>）、最近邻插值放大与 WebCrypto AES-256-GCM / SHA-256。Windows / macOS / Linux / Docker / Edge 均可一键 <code>pnpm install</code> 运行。
+      <h4>服务端确定性状态机重放</h4>
+      <code>POST /v1/captcha/verify</code> 在服务端独立重放全部 <code>MOVE</code>、<code>SWAP</code>、<code>SPLIT_DRAG</code>、<code>CRAFT_TAKE</code> 与 <code>RETURN</code> 指令，严格校验物品守恒与堆叠上限，杜绝刷物品与协议伪造。
     </td>
     <td width="50%" valign="top">
-      <h3>成熟组件级接入体验</h3>
-      无框架依赖的标准 Web Component <code>&lt;craftcha-widget&gt;</code>（Shadow DOM 样式隔离），通过验证后自动在所属 <code>&lt;form&gt;</code> 中注入 <code>&lt;input type="hidden" name="craftcha-response"&gt;</code>。
+      <h4>原创 CC0-1.0 素材与材质包加载</h4>
+      <code>@craftcha/assets-default</code> 自带 112 个完全原创、以 <strong>CC0-1.0</strong> 协议发布的程序化 16×16 像素图标，同时提供纯 JS 的 Minecraft <code>.zip</code> / <code>.jar</code> 材质包解析器，按需在运行时替换贴图。
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h4>纯 TypeScript · 零原生 C++ 依赖</h4>
+      基于纯 JS PNG 编解码（<code>fflate</code>）、最近邻像素放大与标准 Web Crypto（<code>AES-256-GCM</code> / <code>SHA-256</code>）实现。无需 <code>node-gyp</code> 或 Cairo，在 Node.js &gt;= 18、Docker 与标准 Web Crypto 运行时中开箱即用。
+    </td>
+    <td width="50%" valign="top">
+      <h4>开箱即用的无框架 Web Component</h4>
+      <code>&lt;craftcha-widget&gt;</code> 通过 Shadow DOM 实现彻底样式隔离，原生兼容 HTML、React、Vue、Svelte 与 Angular，验证通过后自动在所属 <code>&lt;form&gt;</code> 内注入 <code>&lt;input type="hidden" name="craftcha-response"&gt;</code>。
     </td>
   </tr>
 </table>
 
 ### 方案对比
 
-| 特性 | Craftcha | 传统九宫格图片验证码 | 无感行为评分验证码 |
+| 维度 | Craftcha | 传统九宫格图片验证码 | 无感行为评分验证码 |
 | :--- | :---: | :---: | :---: |
-| **用户交互体验** | 趣味 1–4 步工作台合成 | 机械枯燥的挑图点选 | 无感但策略不透明 |
-| **开源可自部署（MIT）** | 支持 | 极少 | 极少 |
-| **零 C++ / 原生画布依赖** | 支持（`fflate` + WebCrypto） | — | — |
-| **前端 DOM 信息暴露** | 会话不透明 Token + 洗牌精灵图 | 图片 URL / 题面直出 | 依赖混淆脚本 |
-| **服务端状态机重放** | 严格物品守恒 FSM 重放 | 仅比对答案下标 | 仅启发式打分 |
+| **用户交互体验** | 趣味 1–5 步工作台合成交互 | 机械枯燥的挑图点选 | 无感但策略黑盒 |
+| **开源可自部署** | 支持（MIT） | 极少 | 极少 |
+| **零 C++ / 原生画布依赖** | 支持（`fflate` + Web Crypto） | — | — |
+| **前端题面信息隔离** | 会话级不透明 Token + 洗牌精灵图 | 静态图片 URL / 明文题面 | 依赖前端脚本混淆 |
+| **服务端校验模型** | 物品守恒 FSM 重放 + 分通道风控 | 仅比对答案下标 | 仅启发式评分 |
+| **无障碍与多端支持** | 键鼠 1:1、触屏、键盘（`Tab`/`Enter`） | 通常仅提供语音降级 | 依赖特定浏览器环境 |
 
 ---
 
@@ -109,62 +151,79 @@
 
 ```mermaid
 flowchart LR
-  subgraph Client["前端 (<craftcha-widget> Shadow DOM)"]
-    UI["3x3 合成网格 + 9格物品栏"]
-    PM["加盐 previewMap 本地预览"]
-    TEL["增量轨迹遥测 + 槽位落点熵"]
+  subgraph Client["前端 · <craftcha-widget> (Shadow DOM)"]
+    UI["3x3 合成网格 + 9 格物品栏"]
+    PM["加盐 SHA-256 previewMap"]
+    TEL["增量轨迹遥测 + 交互激活证据"]
     UI --> PM
     UI --> TEL
   end
 
-  subgraph Server["@craftcha/server (6 层可插拔架构)"]
-    IC["Interceptor (滑动窗口 IP 频控)"]
-    GEN["Generator (DAG 出题 + 不透明 Token)"]
-    RES["Resource (CC0 / MC .zip -> 随机精灵图)"]
-    VAL["Validator (FSM 重放 + 行为风控评分)"]
-    CACHE["Cache (Memory / AEAD + replay store / Redis)"]
-    APP["CraftchaService + Hono 路由"]
+  subgraph Server["@craftcha/server · 6 层可插拔架构"]
+    IC["Interceptor · IP 滑动窗口频控"]
+    GEN["Generator · 配方 DAG + 不透明 Token"]
+    RES["Resource · CC0 / .zip 材质 -> 洗牌精灵图"]
+    VAL["Validator · 守恒 FSM 重放 + 行为风控引擎"]
+    CACHE["Cache · Memory / AEAD + 防重放 / Redis"]
+    APP["CraftchaService + Hono HTTP 路由"]
     APP --> IC
     APP --> GEN --> RES
     APP --> VAL
     APP --> CACHE
   end
 
-  Client -- "POST /v1/captcha/challenge" --> APP
-  Client -- "POST /v1/captcha/verify" --> APP
-  Backend["业务后端"] -- "POST /v1/captcha/siteverify" --> APP
+  Client -- "1. POST /v1/captcha/challenge" --> APP
+  Client -- "2. POST /v1/captcha/verify" --> APP
+  Backend["业务后端"] -- "3. POST /v1/captcha/siteverify" --> APP
 ```
 
-1. **签发挑战（`POST /v1/captcha/challenge`）**：基于配方依赖图（DAG）生成 1–4 步可解题目，动态分配不透明 `itemToken` 并拼接洗牌精灵图，返回含有加盐 `previewMap` 的挑战数据。
-2. **合成与重放校验（`POST /v1/captcha/verify`）**：服务端重放前端操作流、校验交互证据与行为轨迹风险分，通过后签发一次性 256-bit 不透明凭证（`passToken`），或对中风险触发灰度加难。
-3. **业务后端二次核销（`POST /v1/captcha/siteverify`）**：业务后端携带私有 `CRAFTCHA_SECRET` 与表单提交的 `craftcha-response` 完成原子化一次性核销。
+### 验证全流程
+
+1. **签发挑战（`POST /v1/captcha/challenge`）** — 按服务端配置的难度基于配方依赖图（DAG）生成可解多步题目，分配随机 `itemToken` 并编码会话级洗牌 PNG 精灵图，返回挑战数据与加盐 `previewMap`。
+2. **合成与重放校验（`POST /v1/captcha/verify`）** — 服务端重放客户端操作流，校验交互激活证据与对应输入通道的行为风控信号；通过则签发一次性 256-bit 不透明通行凭证（`mcc_v2.*`），中风险则触发一次自动加难，高风险直接拒绝。
+3. **业务后端二次核销（`POST /v1/captcha/siteverify`）** — 业务后端携带私有 `CRAFTCHA_SECRET` 核验并原子化消费表单提交的 `craftcha-response`。
+
+### 纵深防御设计
+
+| 防护层 | 核心机制 |
+| :--- | :--- |
+| **挑战绑定** | 有状态模式签发 128-bit 随机挑战 ID；无状态模式使用 Web Crypto `AES-256-GCM` 密文信封（`CRAFTCHA_CHALLENGE_KEY`）配合原子化已消费 ID 追踪。 |
+| **前端零真值** | 远程模式下真实物品 ID 与配方库仅驻留服务端；独立的静态 Playground 在浏览器内运行本地引擎，仅作交互演示，**不是安全信任边界**。 |
+| **状态机守恒** | 每一步 `MOVE`、`SWAP`、`SPLIT_DRAG`、`CRAFT_TAKE` 与 `RETURN` 均对照初始库存与堆叠上限（`<= 64`）严格重放。 |
+| **一次性原子核销** | `passToken` 为 256-bit 随机不透明引用，通过 Redis 6.2+ 原子 `GETDEL`（或宿主机等效单次 Lua 脚本）或单机开发内存原子消费，杜绝重放。 |
+| **接口边界加固** | 限制 `512 KB` 请求体大小、强制 `Cache-Control: no-store`、严格 Schema/范围校验、面向公网的非诊断式错误码，以及生产环境精确 CORS 源校验。 |
 
 ---
 
-## Monorepo 结构
+## 快速开始
 
-| 模块 | 路径 | 说明 |
-| :--- | :--- | :--- |
-| **`@craftcha/core`** | [`packages/core`](./packages/core) | 纯 TS 核心引擎：85 条配方、112 种物品元数据、DAG 出题器、求解器、物品守恒 FSM 与行为风控评分器 |
-| **`@craftcha/assets-default`** | [`packages/assets-default`](./packages/assets-default) | 112 个 CC0-1.0 原创程序化 16×16 像素图标、纯 JS PNG 编解码器及 Minecraft `.zip` / `.jar` 材质包解析器 |
-| **`@craftcha/server`** | [`packages/server`](./packages/server) | 6 层可插拔服务端 SDK、AES-256-GCM 无状态信封、一次性防重放存储与 Hono 路由工厂 |
-| **`@craftcha/widget`** | [`packages/widget`](./packages/widget) | 无框架依赖的 `<craftcha-widget>` Shadow DOM Web Component，支持 PC 1:1、触屏与键盘访问 |
-| **`@craftcha/server-standalone`** | [`apps/server-standalone`](./apps/server-standalone) | 开箱即用的独立 HTTP 验证服务，配套 `Dockerfile` 与 `docker-compose.yml` |
-| **`@craftcha/playground`** | [`apps/playground`](./apps/playground) | 纯前端可部署的交互式演示台：内置本地引擎、开发者风控 HUD、代码生成与 `.zip` 材质包加载 |
+> [!NOTE]
+> 当前工作区包（`@craftcha/*`）版本为 `0.1.0`，位于本 pnpm Monorepo 仓库内。下方前端示例假设项目通过打包工具解析工作区包；独立 HTML 页面需引用打包后的模块 URL 或配置 import map，不可直接使用裸包名作为浏览器 URL。
 
----
+### 1. 本地源码运行
 
-## 快速接入
+```bash
+git clone https://github.com/newstarbar/craftcha.git
+cd craftcha
+pnpm install
+pnpm build
 
-### 1. 原生 HTML 表单接入
+# 终端 1 — 启动独立验证后端 (http://127.0.0.1:8787)
+pnpm dev:server
 
-以下示例假设应用使用能解析工作区包 `@craftcha/widget` 的打包工具。独立 HTML 需要引用已打包的模块地址，或配置 import map，不能把裸包名当作浏览器 URL。
+# 终端 2 — 启动交互式 Playground (http://localhost:5173)
+pnpm dev:playground
+```
+
+### 2. 前端嵌入 `<craftcha-widget>`
+
+#### 原生 HTML / ESM
 
 ```html
-<form action="/login" method="POST">
+<form action="/api/login" method="POST">
   <input name="username" required />
   <craftcha-widget
-    endpoint="http://localhost:8787"
+    endpoint="http://127.0.0.1:8787"
     difficulty="medium"
     hint-mode="name"
     theme="light"
@@ -176,13 +235,14 @@ flowchart LR
 <script type="module">
   import '@craftcha/widget';
 
-  document.querySelector('craftcha-widget').addEventListener('craftcha:verified', (e) => {
-    // 将表单提交至你的业务后端；切勿在日志中打印 token。
+  document.querySelector('craftcha-widget').addEventListener('craftcha:verified', () => {
+    // 所属 <form> 内的隐藏字段 input[name="craftcha-response"] 已自动填充。
+    // 将表单提交至你的业务后端即可；切勿在日志中打印通行凭证。
   });
 </script>
 ```
 
-### 2. React / TypeScript 接入
+#### React / TypeScript
 
 ```tsx
 import '@craftcha/widget';
@@ -191,17 +251,24 @@ export function LoginForm() {
   return (
     <form method="POST" action="/api/login">
       <input name="email" type="email" required />
-      <craftcha-widget endpoint="https://captcha.example.com" difficulty="medium" theme="dark" locale="zh" />
+      <craftcha-widget
+        endpoint="https://captcha.example.com"
+        difficulty="medium"
+        theme="dark"
+        locale="zh"
+      />
       <button type="submit">继续</button>
     </form>
   );
 }
 ```
 
-### 3. 业务后端二次核销（`/v1/captcha/siteverify`）
+### 3. 后端核销与 SDK 集成
+
+#### 方式 A — 调用 `/v1/captcha/siteverify`（任意后端语言）
 
 ```ts
-const res = await fetch('http://localhost:8787/v1/captcha/siteverify', {
+const res = await fetch('http://127.0.0.1:8787/v1/captcha/siteverify', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({
@@ -209,90 +276,247 @@ const res = await fetch('http://localhost:8787/v1/captcha/siteverify', {
     token: formData.get('craftcha-response'),
   }),
 });
-const data = await res.json();
-// { success: true, challengeTs: "...", riskScore: 12, errorCodes: [] }
+
+const result = await res.json();
+// { success: true, challengeTs: "2026-12-25T12:00:00.000Z", riskScore: 8, errorCodes: [] }
+if (!result.success) {
+  throw new Error(`人机验证失败: ${result.errorCodes.join(', ')}`);
+}
 ```
 
-### 4. Docker 一键部署
+#### 方式 B — 直接内嵌 `@craftcha/server` SDK（Hono / 多实例 Redis 生产推荐）
+
+```ts
+import { CraftchaService, RedisCacheAdapter, createCraftchaRoutes } from '@craftcha/server';
+
+const service = new CraftchaService({
+  secret: process.env.CRAFTCHA_SECRET!,              // 32+ 位私有随机密钥
+  mode: 'stateless',                                 // 'stateful' | 'stateless'
+  challengeKey: process.env.CRAFTCHA_CHALLENGE_KEY!, // 独立的 32 字节 base64url 密钥
+  difficulty: 'medium',
+  cache: new RedisCacheAdapter(redisClient),         // 需支持原子 GETDEL 与 SET NX PX
+});
+
+const captchaApp = createCraftchaRoutes(service, {
+  corsOrigin: ['https://app.example.com'],
+  peerAddress: (c) => getVerifiedClientIp(c),        // 仅取 Socket 对端或可信反代覆写的单 IP
+});
+```
+
+### 4. Docker 独立服务部署
 
 ```bash
+# 本地生成 32 字节私有随机密钥（请存入密钥管理系统，切勿提交到仓库）
+export CRAFTCHA_SECRET="$(node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))")"
+export CRAFTCHA_CORS_ORIGIN="https://app.example.com"
+
 cd apps/server-standalone
-# 先通过环境变量或密钥管理器设置 CRAFTCHA_SECRET
 docker compose up --build -d
 ```
 
+---
+
+## Monorepo 模块
+
+项目采用模块化 pnpm Monorepo 结构，将核心状态机引擎、原创像素素材、后端 SDK、前端 Web Component 与可部署应用清晰解耦。
+
+| 模块 | 版本 | 协议 | 路径 | 职责说明 |
+| :--- | :---: | :---: | :--- | :--- |
+| **`@craftcha/core`** | `0.1.0` | MIT | [`packages/core`](./packages/core) | 零依赖纯 TS 引擎：85 条配方、112 种物品元数据、DAG 出题器、求解器、物品守恒 FSM 与行为风控评分器 |
+| **`@craftcha/assets-default`** | `0.1.0` | CC0-1.0 | [`packages/assets-default`](./packages/assets-default) | 112 个原创 CC0-1.0 程序化 16×16 像素图标、纯 JS PNG 编解码（`fflate`）及 `.zip`/`.jar` 材质包加载器 |
+| **`@craftcha/server`** | `0.1.0` | MIT | [`packages/server`](./packages/server) | 6 层可插拔验证后端 SDK、AES-256-GCM 无状态信封、内存/Redis 存储适配器与 Hono 路由工厂 |
+| **`@craftcha/widget`** | `0.1.0` | MIT | [`packages/widget`](./packages/widget) | 零框架依赖 `<craftcha-widget>` Shadow DOM Web Component，支持 PC 1:1、触屏与键盘访问 |
+| **`@craftcha/server-standalone`** | `0.1.0` | MIT | [`apps/server-standalone`](./apps/server-standalone) | 开箱即用的独立 HTTP 验证服务，内置生产安全检查、`Dockerfile` 与 `docker-compose.yml` |
+| **`@craftcha/playground`** | `0.1.0` | MIT* | [`apps/playground`](./apps/playground) | 纯前端可部署的交互式演示台：内置本地引擎、开发者风控 HUD、代码生成器与 `.zip` 材质包加载 |
+
+<sub>* Playground 源码遵循 MIT 协议；其内置的演示用社区混合材质采用 CC BY-SA 4.0（另含 1 个 CC0-1.0 原创绊线钩图标），详见 <a href="#开源协议与法律声明">开源协议与法律声明</a>。</sub>
+
 <details>
-<summary><strong>组件属性与事件一览（<code>&lt;craftcha-widget&gt;</code>）</strong></summary>
+<summary><strong>查看完整仓库目录树</strong></summary>
 
-#### 支持属性
-
-| 属性 | 可选值 | 默认值 | 说明 |
-| :--- | :--- | :--- | :--- |
-| `endpoint` | URL 字符串 | — | 验证后端地址（`remote` 模式必填） |
-| `mode` | `remote` \| `local` | `remote` | 远程 HTTP 服务或本地注入的 `CraftchaTransport` |
-| `difficulty` | `easy` \| `medium` \| `hard` | `medium` | 题目难度（生产环境由服务端策略决定） |
-| `hint-mode` | `name` \| `recipe_hint` \| `icon_only` | `name` | 提示风格（名称+图标、合成链提示、或硬核仅图标） |
-| `theme` | `light` \| `dark` | `light` | 经典浅色 / 黑曜石深色主题 |
-| `locale` | `zh` \| `en` | `en` | 界面文案与物品悬浮提示语言 |
-| `target-item` | 可合成物品 ID | — | 指定目标物品（用于本地测试与演示） |
-
-#### 自定义 DOM 事件
-
-- `craftcha:verified` — 验证通过并已向表单注入 `craftcha-response` 隐藏字段时触发。
-- `craftcha:escalated` — 行为风控判定中风险并自动升级更难题目时触发。
-- `craftcha:error` — 验证拒绝、超时或网络异常时触发。
-- `craftcha:statechange` — 向本地开发者面板推送实时调试快照。
+```text
+craftcha/
+├── .github/workflows/          # GitHub Pages 自动构建与部署工作流
+├── assets/                     # 自适应深浅色 SVG 横幅、Logo 与实时 UI 预览图
+├── docs/                       # 生产安全部署指南与参考 CI 工作流模板
+├── packages/
+│   ├── core/                   # 85 条配方、112 种物品、DAG 出题器、求解器、FSM、风控评分器
+│   ├── assets-default/         # 112 个 CC0-1.0 原创图标 + 纯 JS PNG 编解码 + .zip 加载器
+│   ├── server/                 # 6 层服务端 SDK、AEAD 信封、Redis 适配器、Hono 路由工厂
+│   └── widget/                 # 零框架依赖 <craftcha-widget> Shadow DOM 组件
+└── apps/
+    ├── server-standalone/      # 独立 Node.js HTTP 验证服务 + Dockerfile + docker-compose.yml
+    └── playground/             # 静态交互演示台、行为遥测 HUD 与社区材质署名文件
+```
 
 </details>
 
 ---
 
-## 行为轨迹风控机制
+## API 与配置参考
 
-Craftcha 会按 `inputMode`（`mouse` / `touch` / `keyboard`）分通道计算 `0–100` 的 `riskScore`：
+<details>
+<summary><strong><code>&lt;craftcha-widget&gt;</code> 属性、方法与事件</strong></summary>
 
-服务端先检查挑战是否有效、合成步骤和交互记录是否一致，再结合输入方式评估风险。鼠标、触屏和键盘的交互方式不同；完成得快，本身不是拒绝理由。
+#### HTML 属性
 
-| 风险评分 | 已通过上述检查时的结果 |
+| 属性 | 可选值 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `endpoint` | URL 字符串 | — | 验证服务基地址（`remote` 模式必填） |
+| `mode` | `remote` \| `local` | `remote` | 远程 HTTP 服务或本地注入的 `CraftchaTransport` |
+| `difficulty` | `easy` \| `medium` \| `hard` | `medium` | 请求难度（生产环境下由服务端策略强制覆盖） |
+| `hint-mode` | `name` \| `recipe_hint` \| `icon_only` | `name` | 目标展示方式：图标+名称、合成链提示、或仅图标 |
+| `theme` | `light` \| `dark` | `light` | 经典浅色 / 黑曜石深色主题 |
+| `locale` | `zh` \| `en` | `zh`* | 界面文案与悬停物品提示语言（未显式设为 `en` 时默认中文） |
+| `target-item` | 可合成物品 ID | — | 指定目标物品，便于本地测试与演示 |
+
+#### 实例方法
+
+- `widget.reload(): Promise<void>` — 重新拉取题目并清空已填充的隐藏字段凭证。
+- `widget.resetGrid(): Promise<void>` — 将 3×3 合成格中的全部物品退回物品栏。
+- `widget.setTransport(transport: CraftchaTransport): void` — 注入自定义或本地传输层实现。
+- `widget.submitVerification(): Promise<void>` — 手动向当前传输层提交校验请求。
+- `widget.getDebugSnapshot(): WidgetDebugSnapshot` — 获取当前题目、交互状态、轨迹遥测与最近校验结果快照。
+
+#### 自定义 DOM 事件（`bubbles: true, composed: true`）
+
+| 事件名 | `detail` 载荷 | 触发时机 |
+| :--- | :--- | :--- |
+| `craftcha:verified` | `{ passToken, expiresIn, debug? }` | 验证通过并已向表单注入 `craftcha-response` 隐藏字段 |
+| `craftcha:escalated` | `{ reason, nextChallenge, debug? }` | 中风险触发一次自动加难并载入新题目 |
+| `craftcha:error` | `{ errorCode?, message?, error?, debug? }` | 验证拒绝、题目过期、触发频控或网络请求异常 |
+| `craftcha:statechange` | `WidgetDebugSnapshot` | 交互或生命周期状态变化（供本地开发者面板使用） |
+
+</details>
+
+<details>
+<summary><strong>HTTP 接口规范（<code>@craftcha/server</code>）</strong></summary>
+
+所有 `/v1/*` 接口要求 `Content-Type: application/json`（`/challenge` 允许空请求体），强制 `512 KB` 请求体上限，并附带 `Cache-Control: no-store`。
+
+| 方法与路径 | 用途 | 核心请求字段 | 核心响应字段 |
+| :--- | :--- | :--- | :--- |
+| `GET /health` | 存活健康检查 | — | `{ status: "ok", service: "craftcha", timestamp }` |
+| `POST /v1/captcha/challenge` | 签发挑战 | `{ locale?, difficulty?, hintMode?, targetItem? }`* | `{ challengeId, challengeToken?, expiresAt, difficulty, hintMode, atlas, target, inventory, previewSalt, previewMap, itemLabels? }` |
+| `POST /v1/captcha/verify` | 重放与风控校验 | `{ challengeId, challengeToken?, inputMode, viewport, actions, telemetry }` | `{ status: "passed", passToken, expiresIn }` · `{ status: "escalate", reason, nextChallenge }` · `{ status: "failed", errorCode, message }` |
+| `POST /v1/captcha/siteverify` | 业务后端核销凭证 | `{ secret, token, remoteIp? }` | `{ success, challengeTs?, riskScore?, errorCodes }` |
+
+<sub>* 生产环境（`allowClientTuning: false`）下服务端仅采纳自身配置的 `difficulty`，忽略客户端传入的难度或指定目标参数。</sub>
+
+**校验错误码：** `INVALID_SEQUENCE`、`TARGET_NOT_CRAFTED`、`RISK_REJECTED`、`EXPIRED`、`ALREADY_USED`、`INVALID_TOKEN`、`RATE_LIMITED`。
+
+</details>
+
+<details>
+<summary><strong>独立服务端环境变量（<code>apps/server-standalone</code>）</strong></summary>
+
+| 环境变量 | 默认值 | 生产环境要求 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `HOST` | `127.0.0.1` | — | 监听地址；绑定非回环地址会自动开启生产安全防护 |
+| `PORT` | `8787` | — | HTTP 监听端口 |
+| `NODE_ENV` | — | `production` | 开启严格的密钥、CORS、加密键与调试模式校验 |
+| `CRAFTCHA_SECRET` | 开发默认值 | **必填（32+ 字符）** | `/v1/captcha/siteverify` 使用的私有站点密钥 |
+| `CRAFTCHA_MODE` | `stateful` | — | `stateful`（服务端存储题目）或 `stateless`（AES-256-GCM 信封 + 已消费 ID 防重放） |
+| `CRAFTCHA_CHALLENGE_KEY` | 临时随机键（开发） | **`stateless` 必填** | 独立的 32 字节无填充 `base64url` 随机密钥（不得与 `CRAFTCHA_SECRET` 相同） |
+| `CRAFTCHA_CORS_ORIGIN` | `localhost:5173`（开发）/ 空（生产） | 仅允许精确源 | 逗号分隔的精确源列表（如 `https://app.example.com`），生产环境拒绝通配符 |
+| `CRAFTCHA_TRUSTED_PROXIES` | 空 | 精确字面代理 IP | 可信反向代理 IP 列表；该代理必须以单个客户端 IP **覆写** `X-Forwarded-For` |
+| `CRAFTCHA_RATE_LIMIT_MAX` | `60` | `1`–`100000` | 单 IP 每分钟滑动窗口最大请求次数 |
+| `CRAFTCHA_RESOURCE_PACK_PATH` | 若存在则读 `.cache/mc-pack.zip` | 可选 | 服务端用于拼装精灵图的本地 `.zip` / `.jar` 材质包路径 |
+| `CRAFTCHA_DEBUG` | `false` | **禁止开启（`false`）** | 仅限本地开发在校验响应中返回详细风控分项 |
+
+</details>
+
+### 难度阶梯与行为轨迹风控
+
+题目支持三档合成深度，行为风控按 `inputMode`（`mouse` / `touch` / `keyboard`）分通道计算 `0–100` 的 `riskScore`。服务端先检查挑战有效性、合成操作序列与交互激活证据，再结合对应输入方式评估风险；不同输入通道互不混判，**操作完成得快本身不是拒绝理由**。
+
+| 难度 | 合成步数 | 干扰物品数 |
+| :--- | :---: | :---: |
+| **`easy`** | 1–2 步 | 0 |
+| **`medium`** | 2–3 步 | 1 |
+| **`hard`** | 3–5 步 | 2–3 |
+
+| 风险评分 | 通过前置校验后的处理结果 |
 | :--- | :--- |
-| 0–35 | 通过，签发一次性凭证。 |
-| 36–69 | 首次要求完成一道更难的题目。加难后再次落入此区间则拒绝，不会反复加题。 |
-| 70–100 | 拒绝。 |
+| **`0–35`** | **通过** — 签发一次性 256-bit 不透明 `passToken`。 |
+| **`36–69`** | **加难一次** — 自动签发一道更难的题目；加难后再次落入此区间则直接拒绝，不会无限循环加题。 |
+| **`70–100`** | **拒绝** — 返回 `RISK_REJECTED`。 |
+
+---
+
+## 生产安全
 
 > [!IMPORTANT]
-> 生产部署前请务必阅读 [**生产安全配置、协议迁移和防护边界（`docs/security.md`）**](./docs/security.md)。切勿在浏览器前端暴露 `CRAFTCHA_SECRET` 或 `CRAFTCHA_CHALLENGE_KEY`，并始终由业务后端对 `craftcha-response` 执行一次性 `/v1/captcha/siteverify` 核销。
+> 在对公网提供服务前，请务必完整阅读 [**生产安全配置、协议升级与防护边界指南（`docs/security.md`）**](./docs/security.md)。
+
+核心上线检查项：
+
+- **妥善保管全部密钥：** 生成私有 32+ 字符 `CRAFTCHA_SECRET` 及（无状态模式下的）独立 32 字节 `base64url` `CRAFTCHA_CHALLENGE_KEY`，严禁暴露到前端或提交至代码仓库。
+- **仅在业务后端核销：** 始终通过 HTTPS 由业务后端调用 `POST /v1/captcha/siteverify` 一次性核销 `craftcha-response`。
+- **多实例使用原子共享存储：** `apps/server-standalone` 默认使用单进程内存状态；多副本部署请嵌入 `@craftcha/server` 并接入 `RedisCacheAdapter`（要求真正的原子 `GETDEL` 与 `SET NX PX`）以及共享/边缘限流。
+- **收紧 CORS 与代理信任：** 在 `CRAFTCHA_CORS_ORIGIN` 中仅配置精确源，在 `CRAFTCHA_TRUSTED_PROXIES` 中仅填写由你运维且会覆写单值 `X-Forwarded-For` 的反向代理 IP。
+- **正视防护边界：** 一致的客户端交互记录**不能等同于真人身份证明**，不可将通过验证视作鉴权依据；敏感业务请与权限控制、滥用限流及人工/无障碍兜底方案配合使用，且切勿在日志中记录请求体、挑战信封、通行凭证、站点密钥或原始交互轨迹。
 
 ---
 
-## 本地开发与验证
+## 本地开发与贡献
+
+### 工作区常用命令
 
 ```bash
-pnpm install
-pnpm build
-pnpm typecheck
-pnpm test
-
-# 启动独立验证后端 (http://localhost:8787)
-pnpm dev:server
-
-# 启动在线试玩 Playground (http://localhost:5173)
-pnpm dev:playground
+pnpm install            # 安装全部工作区依赖
+pnpm build              # 构建全部包、独立服务端与 Playground
+pnpm typecheck          # 全仓库 TypeScript 类型检查
+pnpm test               # 运行全量 Vitest 测试套件（核心、素材、组件、服务端、应用）
+pnpm generate:assets    # 重新生成 CC0-1.0 程序化像素图标
+pnpm dev:server         # 启动独立验证后端 (http://127.0.0.1:8787)
+pnpm dev:playground     # 启动交互式 Playground (http://localhost:5173)
 ```
+
+### 参与贡献
+
+欢迎任何形式的贡献，包括新增配方、无障碍交互优化、缓存/限流适配器扩展、文档完善与安全加固。
+
+1. Fork 本仓库并基于 `main` 创建特性或修复分支（`feat/...` 或 `fix/...`）。
+2. 保持改动聚焦，严格遵守素材版权边界（`@craftcha/assets-default` 仅允许收录原创 **CC0-1.0** 图标，严禁提交任何 Mojang/Microsoft 版权资源）。
+3. 提交 Pull Request 前请在本地通过完整检查：
+   ```bash
+   pnpm typecheck && pnpm test && pnpm build
+   ```
+4. 如发现安全相关漏洞，请私下联系维护者披露，避免在公开 Issue 中直接贴出利用细节。
 
 ---
 
-## 版权与非官方免责声明
+## 开源协议与法律声明
 
-本项目以 [**MIT License**](./LICENSE) 开源，为独立社区项目，**并非 Minecraft 官方产品，亦未获得 Mojang AB 或 Microsoft Corporation 的批准或关联**。
+### 协议清单
 
-- 仓库内置的 `@craftcha/assets-default` 默认像素图标为 100% 原创程序化生成素材，采用 **CC0-1.0** 协议发布，不含任何 Mojang / Microsoft 版权贴图或音效文件。
-- 在线 Playground 默认使用 112 个混合像素图标：REFI Textures（57 种）、Bauniclonia（29 种）、FamiliarCraft（25 种）和 1 个原创绊线钩图标。社区素材及改编采用 **CC BY-SA 4.0**；原创绊线钩采用 CC0-1.0，代码及 SDK 默认素材许可保持不变。详见 [材质署名](./apps/playground/public/community-texture-credits.html)、[逐项来源](./apps/playground/public/community-texture-credits.json) 和 [CC BY-SA 4.0 许可证](./apps/playground/public/community-textures-CC-BY-SA-4.0.txt)。
-- `.zip` / `.jar` 材质包加载功能仅在运行时解析用户自行提供的材质包文件。仅开发环境可通过 `?pack=local-mc` 显式加载本地已存在、被 Git 忽略的 `mc-pack.zip`；`?pack=default` 使用 CC0 原创素材。线上构建不包含本地资源包或官方原版素材。
+| 组成部分 | 协议 | 说明 |
+| :--- | :---: | :--- |
+| **源代码与 SDK**（`core`、`server`、`widget`、`apps`） | **MIT** | [`LICENSE`](./LICENSE) |
+| **默认程序化像素图标**（`@craftcha/assets-default`） | **CC0-1.0** | 112 个完全原创的 16×16 程序化像素图标 |
+| **Playground 社区混合材质**（`apps/playground`） | **CC BY-SA 4.0** / **CC0-1.0** | REFI Textures（57 种）、Bauniclonia（29 种）、FamiliarCraft（25 种）采用 [CC BY-SA 4.0](./apps/playground/public/community-textures-CC-BY-SA-4.0.txt)；1 个原创绊线钩图标采用 CC0-1.0。详见 [材质署名](./apps/playground/public/community-texture-credits.html) 与 [逐项来源](./apps/playground/public/community-texture-credits.json)。 |
+
+### 非官方免责声明
+
+Craftcha 是以 [**MIT License**](./LICENSE) 发布的独立开源社区项目，**并非 Minecraft 官方产品，亦未获得 Mojang AB 或 Microsoft Corporation 的批准或关联**。
+
+- 本仓库与 GitHub Pages 线上构建均不包含任何 Mojang / Microsoft 版权贴图、音频或专有素材。
+- 可选的 `.zip` / `.jar` 材质包加载功能仅在运行时解析用户自行提供的资源包。仅本地开发环境支持通过 `?pack=local-mc` 显式加载本地已存在且被 Git 忽略的 `mc-pack.zip`；`?pack=default` 可选择 CC0-1.0 原创图标包。
 
 <br />
 
 <div align="center">
-  <img src="./assets/logo.svg" width="36" height="36" alt="Craftcha" />
+  <a href="#readme-top">
+    <img src="./assets/logo.svg" width="38" height="38" alt="Craftcha" />
+  </a>
   <br />
-  <sub>用心打造 · <a href="https://newstarbar.github.io/craftcha/">在线试玩 Playground</a> · <a href="./docs/security.md">生产安全指南</a> · <a href="./LICENSE">MIT License</a></sub>
+  <sub>
+    用心打造 ·
+    <a href="https://newstarbar.github.io/craftcha/">在线试玩 Playground</a> ·
+    <a href="./docs/security.md">生产安全指南</a> ·
+    <a href="./README.md">English</a> ·
+    <a href="./LICENSE">MIT License</a> ·
+    <a href="#readme-top">返回顶部 ↑</a>
+  </sub>
 </div>
